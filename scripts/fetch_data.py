@@ -19,6 +19,12 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 RIF = ROOT / "data" / "rif"
+ICD = ROOT / "data" / "icd"
+
+# ICD-10-CM is republished every 1 October. Two consecutive vintages are enough
+# to measure drift; the committed subsets under codesets/ are derived from
+# these, so the gates still run if this download fails.
+ICD_YEARS = (2025, 2026)
 
 CMS = ("https://www.cms.gov/Research-Statistics-Data-and-Systems/"
        "Downloadable-Public-Use-Files/SynPUFs/Downloads")
@@ -78,8 +84,38 @@ def fetch(url: str, sentinel: str, dest: Path) -> bool:
     return False
 
 
+def fetch_icd() -> list[str]:
+    """Official CMS code description files, one per fiscal year."""
+    missing = []
+    ICD.mkdir(parents=True, exist_ok=True)
+    for year in ICD_YEARS:
+        dest = ICD / f"fy{year}"
+        if (dest / f"icd10cm_codes_{year}.txt").exists():
+            print(f"  have    ICD-10-CM FY{year}")
+            continue
+        url = (f"https://www.cms.gov/files/zip/"
+               f"{year}-code-descriptions-tabular-order.zip")
+        dest.mkdir(parents=True, exist_ok=True)
+        try:
+            print(f"  get     ICD-10-CM FY{year} …", end="", flush=True)
+            with urllib.request.urlopen(url, timeout=300) as resp:
+                blob = resp.read()
+            with zipfile.ZipFile(io.BytesIO(blob)) as z:
+                z.extractall(dest)
+            print(f" ok ({len(blob) / 1e6:.1f} MB)")
+        except Exception as exc:  # noqa: BLE001
+            print(f" failed ({type(exc).__name__})")
+            missing.append(f"icd10cm_fy{year}")
+    return missing
+
+
 def main() -> int:
     missing: list[str] = []
+
+    print(f"ICD-10-CM code releases -> {ICD}")
+    icd_missing = fetch_icd()
+    if icd_missing:
+        print("  (gates still run — codesets/ ships the pinned diabetes subset)")
 
     RIF.mkdir(parents=True, exist_ok=True)
     print(f"current ICD-10 release (2015–2023) -> {RIF}")

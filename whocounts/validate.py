@@ -14,8 +14,37 @@ from dataclasses import dataclass, field
 
 import duckdb
 
-from . import datasets, fitness, phenotypes
+from . import codesets, datasets, fitness, icd, phenotypes
 from .fitness import FitnessReport, Verdict
+
+
+def vintage_gate(manifest: datasets.DatasetManifest,
+                 pinned_fy: int | None = None) -> fitness.GateResult:
+    """G5 for a published dataset.
+
+    A dataset whose claims are not ICD-10-CM cannot have an ICD-10-CM code set
+    checked against it at all, so the gate reports the code system rather than
+    pretending to compare vintages.
+    """
+    if not manifest.code_system.startswith("ICD-10"):
+        return fitness.GateResult(
+            gate="G5",
+            title="Code set is pinned to an ICD-10-CM vintage",
+            verdict=Verdict.FAIL,
+            measured=f"claims are coded in {manifest.code_system}, "
+                     f"not ICD-10-CM",
+            why_it_matters=("A phenotype is only transferable to claims coded "
+                            "the same way. Work done against a retired or "
+                            "non-billing code system does not carry over to a "
+                            "claim submitted today, however sound it is."),
+            evidence=manifest.code_system_retired,
+        )
+    drift = icd.prefix_drift(codesets.DIABETES_ICD10.prefixes, 2025, 2026)
+    note = (f"prefix drift FY2025 → FY2026: {drift.describe()}"
+            if drift else "")
+    return fitness.gate_code_vintage(
+        pinned_fy, manifest.data_start, manifest.data_end,
+        drift_note=note, pattern_based=pinned_fy is None)
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -143,6 +172,7 @@ def measure_gates(con: duckdb.DuckDBPyConnection, counts: dict[str, dict],
                                      manifest.covariation_evidence),
             fitness.gate_independence(manifest.reference_independent,
                                       manifest.reference_evidence),
+            vintage_gate(manifest),
         ],
     )
 
@@ -183,6 +213,7 @@ def assess_without_reference(con: duckdb.DuckDBPyConnection,
                                  manifest.covariation_evidence),
         fitness.gate_independence(manifest.reference_independent,
                                   manifest.reference_evidence),
+        vintage_gate(manifest),
     ])
     reason = report.verdict_line()
 

@@ -93,6 +93,41 @@
   .step.out .tool{color:#0a7d0a}
 
   .gates{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  .gates.g5{grid-template-columns:repeat(5,1fr)}
+
+  /* code-drift panel */
+  .drift{display:grid; grid-template-columns:300px 1fr; gap:24px; margin-top:16px;
+         background:var(--surface); border:2px solid var(--s2); border-radius:12px;
+         padding:20px 24px; align-items:center}
+  .dl{text-align:center; border-right:1px solid var(--grid); padding-right:22px}
+  .dtag{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+        color:var(--s2); font-weight:700; margin-bottom:10px}
+  .dcode{font-size:44px; font-weight:730; letter-spacing:-.03em; line-height:1;
+         font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+  .ddesc{font-size:13px; color:var(--ink2); margin-top:9px; line-height:1.4}
+  .deff{font-size:11.5px; color:var(--muted); margin-top:9px; font-weight:600}
+  .dr p{font-size:14px; color:var(--ink2); line-height:1.5; margin-bottom:9px}
+  .dr p b{color:var(--ink); font-weight:640}
+  .dr code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+           font-size:12.5px; background:var(--band); padding:2px 6px; border-radius:4px}
+  .dpunch{margin-bottom:0 !important; padding-top:9px; border-top:1px dashed var(--grid)}
+
+  /* own-data panel */
+  .own{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+  .oc{background:var(--surface); border:1px solid var(--ring); border-radius:12px;
+      overflow:hidden}
+  .oc.pass{border:2px solid var(--good)}
+  .oh{padding:13px 18px; background:var(--band); border-bottom:1px solid var(--ring);
+      font-size:14.5px; font-weight:660}
+  .oc.pass .oh{background:#f4fbf4}
+  .og{display:flex; align-items:center; gap:10px; padding:9px 18px;
+      border-bottom:1px solid var(--grid); font-size:13px}
+  .og:last-of-type{border-bottom:0}
+  .og .k{font-weight:700; color:var(--ink2); width:24px}
+  .og .t{flex:1; color:var(--ink2)}
+  .ov{padding:12px 18px; font-size:12.5px; font-weight:600; line-height:1.45}
+  .ov.bad{background:#fbeaea; color:#8f2525; border-top:1px solid #f0c6c6}
+  .ov.good{background:#e7f7e7; color:#0a5f0a; border-top:1px solid #b9e6b9}
   .gate{background:var(--surface); border:1px solid var(--ring); border-radius:11px; padding:16px 17px}
   .gate .gid{display:flex; align-items:center; gap:8px; margin-bottom:8px}
   .gate .gid b{font-size:17px; font-weight:720; letter-spacing:-.01em}
@@ -160,8 +195,9 @@
     <div><span>8,671</span>beneficiaries, ICD-10</div>
     <div><span>23.7M</span>diagnosis rows flattened</div>
     <div><span>3</span>public datasets checked</div>
-    <div><span>4</span>data-fitness gates</div>
-    <div><span>35 / 35</span>pipeline tests green</div>
+    <div><span>5</span>data-fitness gates</div>
+    <div><span>FY2026</span>code set, current to today</div>
+    <div><span>50 / 50</span>tests + contracts green</div>
     <div><span>$0.00</span>total cost, no API key</div>
   </div>
 </header>
@@ -284,7 +320,7 @@
     <div class="arrow">→</div>
     <div class="step gate">
       <div class="tag">The new part</div><h3>Fitness gates</h3>
-      <div class="tool">4 checks · 2 computed, 2 declared</div>
+      <div class="tool">5 checks · 3 computed, 2 declared</div>
       <p>Asks whether this dataset can support a validity claim at all, before any metric is produced.</p>
       <div class="why"><b>Why:</b> scoring is routine; knowing when the score is meaningless is not. This is the contribution.</div>
     </div>
@@ -299,13 +335,13 @@
 
 <!-- 4 -->
 <section>
-  <div class="shead"><div class="snum">4</div><h2>The four gates</h2>
-    <p>Two are measured from the data. Two can only be read off the publisher’s documentation.</p></div>
-  <div class="gates">
+  <div class="shead"><div class="snum">4</div><h2>The five gates</h2>
+    <p>Three are measured from the data. Two can only be read off the publisher’s documentation.</p></div>
+  <div class="gates g5">
     <div class="gate">
       <div class="gid"><b>G1</b><span class="chip calc">computed</span></div>
       <h4>The same diagnosis code recurs at a plausible rate</h4>
-      <p>Two-sided, and this is the part I got wrong first. Zero recurrence makes an N-claims rule untestable. Near-total recurrence breaks it from the other end — every definition collapses onto the same cohort and the data teaches that the choice doesn’t matter.</p>
+      <p>Two-sided, and this is the part I got wrong first. Zero recurrence makes an N-claims rule untestable. Near-total recurrence breaks it from the other end — every definition collapses and the data teaches that the choice doesn’t matter.</p>
     </div>
     <div class="gate">
       <div class="gid"><b>G2</b><span class="chip calc">computed</span></div>
@@ -320,7 +356,32 @@
     <div class="gate">
       <div class="gid"><b>G4</b><span class="chip decl">declared</span></div>
       <h4>Reference standard independent of the signals scored</h4>
-      <p>Scoring a claims rule against a flag that is itself a claims rule measures the distance between two algorithms — not the distance from either one to the patient. Agreement is inflated by construction.</p>
+      <p>Scoring a claims rule against a flag that is itself a claims rule measures the distance between two algorithms — not from either one to the patient. Agreement is inflated by construction.</p>
+    </div>
+    <div class="gate">
+      <div class="gid"><b>G5</b><span class="chip calc">computed</span></div>
+      <h4>Code set is pinned to an ICD-10-CM vintage</h4>
+      <p>ICD-10-CM is republished every 1 October, so a prefix pattern has no vintage and its membership changes with no edit. A code set must be pinned, and the pin must cover the period being measured.</p>
+    </div>
+  </div>
+
+  <div class="drift">
+    <div class="dl">
+      <div class="dtag">why G5 exists — a real one, this year</div>
+      <div class="dcode">E11.A</div>
+      <div class="ddesc">Type 2 diabetes mellitus<br><b>without complications, in remission</b></div>
+      <div class="deff">added 1 October 2025 · FY2026</div>
+    </div>
+    <div class="dr">
+      <p>CMS published 487 new ICD-10-CM codes for FY2026 and retired 28. One of them lands
+         inside the diabetes family: <b>E11.A, type 2 diabetes in remission</b> — 431 codes in
+         E08–E13 became 432.</p>
+      <p>The definition in this repo was written as <code>dx_code LIKE 'E11%'</code>. That pattern
+         matches <code>E11A</code>. So on 1 October 2025, every cohort built on it
+         <b>silently began counting patients in remission as active diabetics</b> — and no code
+         review caught it, because no code changed.</p>
+      <p class="dpunch">For a care-gap call list, that is a clinical decision nobody made.
+         Pinning the code set to a fiscal year is the whole fix, and it is one line.</p>
     </div>
   </div>
 </section>
@@ -331,7 +392,8 @@
     <p>The three public datasets this work is normally built on, checked against the same four questions.</p></div>
   <table class="rt">
     <thead><tr><th class="l">dataset</th><th>G1 · recurrence</th><th>G2 · disagreement</th>
-      <th>G3 · covariation</th><th>G4 · independence</th><th>can report accuracy?</th></tr></thead>
+      <th>G3 · covariation</th><th>G4 · independence</th><th>G5 · code vintage</th>
+      <th>can report accuracy?</th></tr></thead>
     <tbody>
       <tr class="rowlead">
         <td class="l"><b>CMS Synthetic RIF</b><span>ICD-10 · 2015–2023 · current</span></td>
@@ -339,7 +401,8 @@
         <td><span class="mk f">FAIL<em>no reference in file</em></span></td>
         <td><span class="mk f">FAIL<em>“limited inferential value”</em></span></td>
         <td><span class="mk f">FAIL<em>no reference exists</em></span></td>
-        <td class="fin">No — all four gates failed</td>
+        <td><span class="mk f">FAIL<em>unpinned pattern</em></span></td>
+        <td class="fin">No — all five failed</td>
       </tr>
       <tr>
         <td class="l"><b>CMS DE-SynPUF</b><span>ICD-9 · 2008–2010</span></td>
@@ -347,7 +410,8 @@
         <td><span class="mk p">PASS<em>2,738 FP · 29,329 FN</em></span></td>
         <td><span class="mk f">FAIL<em>“altered on purpose”</em></span></td>
         <td><span class="mk f">FAIL<em>CCW flag is a claims rule</em></span></td>
-        <td class="fin">No — G3 and G4 failed</td>
+        <td><span class="mk f">FAIL<em>ICD-9, retired 2015</em></span></td>
+        <td class="fin">No — G3, G4, G5 failed</td>
       </tr>
       <tr>
         <td class="l"><b>Synthea</b><span>SNOMED · native CSV export</span></td>
@@ -355,14 +419,15 @@
         <td><span class="mk f">FAIL<em>zero false positives</em></span></td>
         <td><span class="mk p">PASS<em>generated forward</em></span></td>
         <td><span class="mk p">PASS<em>module-emitted truth</em></span></td>
-        <td class="fin">No — G1 and G2 failed</td>
+        <td><span class="mk f">FAIL<em>SNOMED, not a claims set</em></span></td>
+        <td class="fin">No — G1, G2, G5 failed</td>
       </tr>
     </tbody>
   </table>
   <div class="punch">
     <div class="big">The newest<br>one is the<br>worst one.</div>
-    <p>Each dataset has what another lacks, and <b>not one passes all four gates</b>. The 2015–2023 ICD-10
-       release — the file anyone starting this work today would download — <b>fails all four</b>, and fails
+    <p>Each dataset has what another lacks, and <b>not one passes all five gates</b>. The 2015–2023 ICD-10
+       release — the file anyone starting this work today would download — <b>fails all five</b>, and fails
        them invisibly: it looks the most modern and the most complete, it has carrier claims the older file
        lacks, and it produces five cohorts that agree with each other. That agreement is the artifact.
        CMS states in its own guide that the synthetic data “will typically only use one code for diabetes
@@ -372,7 +437,42 @@
 
 <!-- 6 -->
 <section>
-  <div class="shead"><div class="snum">6</div><h2>What you can still say honestly</h2>
+  <div class="shead"><div class="snum">6</div><h2>Point it at your own data</h2>
+    <p>The public datasets are the demonstration. The gates are the product.</p></div>
+  <div class="own">
+    <div class="oc">
+      <div class="oh">A · a definition as it is usually written</div>
+      <div class="og"><span class="k">G1</span><span class="t">recurrence 51.4% — plausible</span><span class="mk p">PASS</span></div>
+      <div class="og"><span class="k">G2</span><span class="t">111 FP · 469 FN</span><span class="mk p">PASS</span></div>
+      <div class="og"><span class="k">G3</span><span class="t">nobody asked what the extract did</span><span class="mk f">UNKNOWN</span></div>
+      <div class="og"><span class="k">G4</span><span class="t">reference built from the same claims</span><span class="mk f">FAIL</span></div>
+      <div class="og"><span class="k">G5</span><span class="t">unpinned <code>E11%</code> pattern</span><span class="mk f">FAIL</span></div>
+      <div class="ov bad">Accuracy suppressed. Cohort sizes still valid.</div>
+    </div>
+    <div class="oc pass">
+      <div class="oh">B · same data, pinned and declared honestly</div>
+      <div class="og"><span class="k">G1</span><span class="t">recurrence 51.4% — plausible</span><span class="mk p">PASS</span></div>
+      <div class="og"><span class="k">G2</span><span class="t">111 FP · 469 FN</span><span class="mk p">PASS</span></div>
+      <div class="og"><span class="k">G3</span><span class="t">direct extract, nothing altered</span><span class="mk p">PASS</span></div>
+      <div class="og"><span class="k">G4</span><span class="t">400-chart review, two coders</span><span class="mk p">PASS</span></div>
+      <div class="og"><span class="k">G5</span><span class="t">pinned FY2026, covers the window</span><span class="mk p">PASS</span></div>
+      <div class="ov good">All five pass — sensitivity and PPV may be reported.</div>
+    </div>
+  </div>
+  <div class="punch" style="margin-top:18px">
+    <div class="big">The gates<br>are not<br>rigged.</div>
+    <p>Identical rows in A and B. The only differences are <b>one pinned code set and two
+       honest answers</b> about where the reference standard came from and what the extract
+       did to the data. That is the whole integration — swap the demo table for a query
+       against your warehouse and the gates do not care where the rows came from.
+       <b>Shipped as a CLI</b>, with the worked example running in CI on every commit,
+       so a green build means a dataset really can clear all five.</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section>
+  <div class="shead"><div class="snum">7</div><h2>What you can still say honestly</h2>
     <p>Suppressing accuracy does not leave you with nothing — counting rows in a file stays true.</p></div>
   <div class="keep">
     <div class="kc"><b>2.48× / 3.38×</b><span>spread between widest and narrowest definition on the current and older file. A fact about the data, not an inference about medicine.</span></div>

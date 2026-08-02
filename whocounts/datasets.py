@@ -11,6 +11,7 @@ both quotes are verbatim.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,12 @@ class DatasetManifest:
     publisher: str
     url: str
     license: str
+    # G5: what code system the claims speak, and over what period. A phenotype
+    # is only applicable to claims coded the same way, in a period the code
+    # set's vintage covers.
+    code_system: str
+    data_start: date
+    data_end: date
     # G3: does the publisher say inter-variable relationships survive?
     covariation_preserved: bool | None
     covariation_evidence: str
@@ -27,6 +34,8 @@ class DatasetManifest:
     reference_standard: str
     reference_independent: bool
     reference_evidence: str
+    # Set when the dataset's code system cannot be applied to a current claim.
+    code_system_retired: str = ""
 
 
 DESYNPUF = DatasetManifest(
@@ -37,6 +46,12 @@ DESYNPUF = DatasetManifest(
          "medicare-claims-synthetic-public-use-files/"
          "cms-2008-2010-data-entrepreneurs-synthetic-public-use-file-de-synpuf"),
     license="Public domain, free download, no DUA",
+    code_system="ICD-9-CM",
+    data_start=date(2008, 1, 1),
+    data_end=date(2010, 12, 31),
+    code_system_retired=("ICD-9-CM was retired for US claims on 1 October 2015. "
+                         "A phenotype written against this data cannot be "
+                         "applied to any claim submitted since."),
     covariation_preserved=False,
     covariation_evidence=(
         'DE-SynPUF User Manual, Appendix A: "much of the interdependence and '
@@ -64,6 +79,13 @@ SYNTHEA = DatasetManifest(
     publisher="MITRE Corporation",
     url="https://synthetichealth.github.io/synthea/",
     license="Apache 2.0, free download",
+    code_system="SNOMED CT",
+    data_start=date(2015, 1, 1),
+    data_end=date(2026, 12, 31),
+    code_system_retired=("Synthea's native export speaks SNOMED CT, not a "
+                         "billing code system. Nothing here exercises the "
+                         "ICD-10-CM code set a claims phenotype actually runs "
+                         "on, so the code list cannot be validated at all."),
     covariation_preserved=True,
     covariation_evidence=(
         "Synthea generates records forward from disease modules rather than by "
@@ -90,6 +112,10 @@ SYNTHETIC_RIF = DatasetManifest(
     url=("https://data.cms.gov/collection/synthetic-medicare-enrollment-"
          "fee-for-service-claims-and-prescription-drug-event"),
     license="Public, free download, no DUA",
+    code_system="ICD-10-CM",
+    data_start=date(2015, 2, 25),
+    data_end=date(2023, 3, 2),
+    code_system_retired="",
     covariation_preserved=False,
     covariation_evidence=(
         'Synthetic RIF User Guide (May 2023), §1: these files "have very limited '

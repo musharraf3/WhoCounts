@@ -27,10 +27,23 @@ jobs:
           cache: pip
 
       - name: Install
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt pytest
+
+      - name: Unit tests (gates)
+        run: python -m pytest tests/ -q
+
+      - name: Worked example — must PASS all five gates
+        run: python examples/own_data.py
 
       - name: Fetch public data
         run: python scripts/fetch_data.py
+
+      - name: Re-pin code sets and verify they match what is committed
+        run: |
+          python scripts/pin_codesets.py
+          git diff --exit-code codesets/ \
+            || (echo "committed code sets differ from the CMS files — \
+                      CMS republished, or the pin is stale" && exit 1)
 
       - name: Build warehouse and run data contracts
         working-directory: dbt

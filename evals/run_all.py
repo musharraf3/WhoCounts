@@ -151,6 +151,7 @@ def synthea(con) -> dict:
         fitness.gate_misclassification(0, ref_pos - recurring),
         fitness.gate_covariation(m.covariation_preserved, m.covariation_evidence),
         fitness.gate_independence(m.reference_independent, m.reference_evidence),
+        validate.vintage_gate(m),
     ])
     print(f"  patients                : {pats:,}")
     print(f"  reference positives     : {ref_pos:,} (disease module fired)")
@@ -181,7 +182,8 @@ def main() -> int:
     print(f"wrote {report.write(OUT / 'results.json', ROOT / 'report' / 'index.html')}")
 
     rule("BOTTOM LINE")
-    print(f"  {'dataset':12} {'era':16} {'G1':>5} {'G2':>5} {'G3':>5} {'G4':>5}   verdict")
+    print(f"  {'dataset':12} {'era':16} {'G1':>5} {'G2':>5} {'G3':>5} {'G4':>5} "
+          f"{'G5':>5}   verdict")
     era = {"rif": "ICD-10 2015-23", "desynpuf": "ICD-9 2008-10",
            "synthea": "SNOMED, native"}
     for k in ("rif", "desynpuf", "synthea"):
@@ -189,9 +191,11 @@ def main() -> int:
         marks = {g["gate"]: ("PASS" if g["verdict"] == "pass" else "FAIL")
                  for g in r["gates"]}
         v = "reportable" if r["can_report_validity"] else "SUPPRESSED"
-        print(f"  {k:12} {era[k]:16} {marks['G1']:>5} {marks['G2']:>5} "
-              f"{marks['G3']:>5} {marks['G4']:>5}   {v}")
-    print("\n  Not one of the three passes all four gates.")
+        print(f"  {k:12} {era[k]:16} " +
+              " ".join(f"{marks.get(g, '-'):>5}" for g in
+                       ("G1", "G2", "G3", "G4", "G5")) + f"   {v}")
+    print("\n  Not one of the three passes all five gates.")
+    print("  None of them is coded in a way you could apply to a 2026 claim.")
     return 0
 
 

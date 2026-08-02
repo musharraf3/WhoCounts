@@ -36,6 +36,14 @@
         "measured": "reference is itself computed from the same claims",
         "why": "Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.",
         "evidence": "The beneficiary file carries 185 columns of enrollment, entitlement, plan and dual-status detail and not one chronic-condition indicator. The MBSF Chronic Conditions segment, which is where CCW flags live, is not part of this release. There is no standard in the file to score a phenotype against."
+      },
+      {
+        "gate": "G5",
+        "title": "Code set is pinned to an ICD-10-CM vintage",
+        "verdict": "fail",
+        "measured": "code set is an unpinned prefix pattern \u2014 membership changes every 1 October without an edit",
+        "why": "A prefix pattern has no vintage. When CMS publishes, the cohort changes and no code review catches it, because no code changed.",
+        "evidence": "prefix drift FY2025 \u2192 FY2026: +E11A (Type 2 diabetes mellitus without complications in remission)"
       }
     ],
     "cohorts": [
@@ -229,6 +237,14 @@
         "measured": "reference is itself computed from the same claims",
         "why": "Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.",
         "evidence": "The CCW chronic condition indicators are themselves claims-derived algorithms \u2014 CMS describes them as searching administrative claims for specific diagnosis, MS-DRG or procedure codes as a proxy for treatment. They are not chart-validated truth, so scoring a claims phenotype against them compares two algorithms over the same source data."
+      },
+      {
+        "gate": "G5",
+        "title": "Code set is pinned to an ICD-10-CM vintage",
+        "verdict": "fail",
+        "measured": "claims are coded in ICD-9-CM, not ICD-10-CM",
+        "why": "A phenotype is only transferable to claims coded the same way. Work done against a retired or non-billing code system does not carry over to a claim submitted today, however sound it is.",
+        "evidence": "ICD-9-CM was retired for US claims on 1 October 2015. A phenotype written against this data cannot be applied to any claim submitted since."
       }
     ],
     "cohorts": [
@@ -423,6 +439,14 @@
         "measured": "reference derived independently (e.g. chart review)",
         "why": "Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.",
         "evidence": "The condition record is emitted by the generative module itself rather than inferred from claims, so it is independent of the observable signals a phenotype would use. This is the one gate Synthea passes cleanly, and it is why the dataset is attractive for this work before you measure G1 and G2."
+      },
+      {
+        "gate": "G5",
+        "title": "Code set is pinned to an ICD-10-CM vintage",
+        "verdict": "fail",
+        "measured": "claims are coded in SNOMED CT, not ICD-10-CM",
+        "why": "A phenotype is only transferable to claims coded the same way. Work done against a retired or non-billing code system does not carry over to a claim submitted today, however sound it is.",
+        "evidence": "Synthea's native export speaks SNOMED CT, not a billing code system. Nothing here exercises the ICD-10-CM code set a claims phenotype actually runs on, so the code list cannot be validated at all."
       }
     ]
   }
