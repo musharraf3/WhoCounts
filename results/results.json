@@ -1,0 +1,236 @@
+{
+  "desynpuf": {
+    "dataset": "CMS 2008\u20132010 Data Entrepreneurs' Synthetic Public Use File (DE-SynPUF), Sample 1",
+    "population": 114538,
+    "reference_positive": 47709,
+    "can_report_validity": false,
+    "gates": [
+      {
+        "gate": "G1",
+        "title": "The same diagnosis code is re-asserted on separate dates",
+        "verdict": "pass",
+        "measured": "27.7% of condition-positive people carry the same code on 2+ distinct dates (13,192 of 47,709); threshold 10%",
+        "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody, and the output looks like a broken rule rather than absent data.",
+        "evidence": ""
+      },
+      {
+        "gate": "G2",
+        "title": "Reference standard and signal actually disagree",
+        "verdict": "pass",
+        "measured": "false positives=2,738, false negatives=29,329",
+        "why": "Measuring how wrong a definition is requires the data to contain wrongness. When every signal is perfectly specific, precision is 100% by construction and carries no information about the real world.",
+        "evidence": ""
+      },
+      {
+        "gate": "G3",
+        "title": "Inter-variable relationships preserved by the publisher",
+        "verdict": "fail",
+        "measured": "publisher states relationships were altered",
+        "why": "Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this \u2014 only the documentation does.",
+        "evidence": "DE-SynPUF User Manual, Appendix A: \"much of the interdependence and co-variation among variables has been altered on purpose to reduce the risk of re-identification, which significantly diminishes the true analytic utility of the file to produce reliable univariate and multivariate statistics such as conditional correlations and regression coefficients.\" Section 6 adds that \"analyses using the DE-SynPUF to draw inferences about Medicare beneficiaries, providers, or the Medicare program will be misleading and often incorrect.\""
+      },
+      {
+        "gate": "G4",
+        "title": "Reference standard is independent of the signals being scored",
+        "verdict": "fail",
+        "measured": "reference is itself computed from the same claims",
+        "why": "Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.",
+        "evidence": "The CCW chronic condition indicators are themselves claims-derived algorithms \u2014 CMS describes them as searching administrative claims for specific diagnosis, MS-DRG or procedure codes as a proxy for treatment. They are not chart-validated truth, so scoring a claims phenotype against them compares two algorithms over the same source data."
+      }
+    ],
+    "cohorts": [
+      {
+        "id": "ccw_official",
+        "version": "1.0.0",
+        "label": "CCW official \u2014 1 inpatient/SNF/HH claim, or 2 Part B claims 1+ day apart",
+        "n": 21118,
+        "share": 0.18437549110338927,
+        "tp": 18380,
+        "fp": 2738,
+        "fn": 29329,
+        "tn": 64091,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      },
+      {
+        "id": "any_one_claim",
+        "version": "1.0.0",
+        "label": "Loose \u2014 any single claim carrying the code",
+        "n": 38050,
+        "share": 0.3322041593183048,
+        "tp": 29348,
+        "fp": 8702,
+        "fn": 18361,
+        "tn": 58127,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      },
+      {
+        "id": "two_outpatient",
+        "version": "1.0.0",
+        "label": "Outpatient-only \u2014 2 Part B claims 1+ day apart, ignoring inpatient",
+        "n": 12661,
+        "share": 0.11053973353821439,
+        "tp": 11122,
+        "fp": 1539,
+        "fn": 36587,
+        "tn": 65290,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      },
+      {
+        "id": "inpatient_only",
+        "version": "1.0.0",
+        "label": "Inpatient-only \u2014 1 Part A claim",
+        "n": 11264,
+        "share": 0.09834290803052262,
+        "tp": 9967,
+        "fp": 1297,
+        "fn": 37742,
+        "tn": 65532,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      },
+      {
+        "id": "ccw_narrow_codes",
+        "version": "1.0.0",
+        "label": "CCW rule, narrowed code set \u2014 250.xx only, no complication codes",
+        "n": 20530,
+        "share": 0.1792418236742391,
+        "tp": 17893,
+        "fp": 2637,
+        "fn": 29816,
+        "tn": 64192,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      }
+    ],
+    "swing": {
+      "sizes": {
+        "ccw_official": 21118,
+        "any_one_claim": 38050,
+        "two_outpatient": 12661,
+        "inpatient_only": 11264,
+        "ccw_narrow_codes": 20530
+      },
+      "smallest": [
+        "inpatient_only",
+        11264
+      ],
+      "largest": [
+        "any_one_claim",
+        38050
+      ],
+      "ratio": 3.378018465909091,
+      "in_larger_not_smaller": 26786
+    },
+    "pairs": [
+      {
+        "left": "ccw_official",
+        "right": "any_one_claim",
+        "disagreement": 16932,
+        "jaccard": 0.5550065703022339
+      },
+      {
+        "left": "ccw_official",
+        "right": "two_outpatient",
+        "disagreement": 8457,
+        "jaccard": 0.5995359409034946
+      },
+      {
+        "left": "ccw_official",
+        "right": "inpatient_only",
+        "disagreement": 9854,
+        "jaccard": 0.5333838431669665
+      },
+      {
+        "left": "ccw_official",
+        "right": "ccw_narrow_codes",
+        "disagreement": 588,
+        "jaccard": 0.972156454209679
+      },
+      {
+        "left": "any_one_claim",
+        "right": "two_outpatient",
+        "disagreement": 25389,
+        "jaccard": 0.33274638633377135
+      },
+      {
+        "left": "any_one_claim",
+        "right": "inpatient_only",
+        "disagreement": 26786,
+        "jaccard": 0.29603153745072275
+      },
+      {
+        "left": "any_one_claim",
+        "right": "ccw_narrow_codes",
+        "disagreement": 17520,
+        "jaccard": 0.5395532194480946
+      },
+      {
+        "left": "two_outpatient",
+        "right": "inpatient_only",
+        "disagreement": 18311,
+        "jaccard": 0.1329197840704612
+      },
+      {
+        "left": "two_outpatient",
+        "right": "ccw_narrow_codes",
+        "disagreement": 8393,
+        "jaccard": 0.5963351288957291
+      },
+      {
+        "left": "inpatient_only",
+        "right": "ccw_narrow_codes",
+        "disagreement": 9924,
+        "jaccard": 0.5242341435351647
+      }
+    ]
+  },
+  "synthea": {
+    "dataset": "Synthea sample synthetic patient records (CSV, latest)",
+    "population": 108,
+    "reference_positive": 15,
+    "recurring": 0,
+    "can_report_validity": false,
+    "gates": [
+      {
+        "gate": "G1",
+        "title": "The same diagnosis code is re-asserted on separate dates",
+        "verdict": "fail",
+        "measured": "0.0% of condition-positive people carry the same code on 2+ distinct dates (0 of 15); threshold 10%",
+        "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody, and the output looks like a broken rule rather than absent data.",
+        "evidence": ""
+      },
+      {
+        "gate": "G2",
+        "title": "Reference standard and signal actually disagree",
+        "verdict": "fail",
+        "measured": "false positives=0, false negatives=5",
+        "why": "Measuring how wrong a definition is requires the data to contain wrongness. When every signal is perfectly specific, precision is 100% by construction and carries no information about the real world.",
+        "evidence": ""
+      },
+      {
+        "gate": "G3",
+        "title": "Inter-variable relationships preserved by the publisher",
+        "verdict": "pass",
+        "measured": "publisher states relationships are preserved",
+        "why": "Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this \u2014 only the documentation does.",
+        "evidence": "Synthea generates records forward from disease modules rather than by perturbing real records, so relationships between a condition and its downstream labs, medications and encounters are generated intact. Published validation nonetheless found it models demographics and service probability well but heterogeneous outcomes poorly (Chen et al., JAMIA Open / PMC6416981)."
+      },
+      {
+        "gate": "G4",
+        "title": "Reference standard is independent of the signals being scored",
+        "verdict": "pass",
+        "measured": "reference derived independently (e.g. chart review)",
+        "why": "Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.",
+        "evidence": "The condition record is emitted by the generative module itself rather than inferred from claims, so it is independent of the observable signals a phenotype would use. This is the one gate Synthea passes cleanly, and it is why the dataset is attractive for this work before you measure G1 and G2."
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: sv_beneficiary
+    description: >
+      One row per beneficiary with the CCW reference flag decoded from CMS's
+      1/2 coding. The decode is the highest-risk line in the pipeline, so it is
+      tested rather than trusted.
+    columns:
+      - name: bene_id
+        description: DE-SynPUF beneficiary identifier.
+        tests: [unique, not_null]
+      - name: ccw_diabetes
+        description: CCW chronic condition flag, decoded to boolean.
+        tests: [not_null]
+      - name: ccw_diabetes_raw
+        description: Raw CMS value, kept so the decode stays auditable.
+        tests:
+          - accepted_values:
+              values: ["1", "2"]
+      - name: hmo_months
+        tests:
+          - dbt_utils_accepted_range:
+              min_value: 0
+              max_value: 12
+
+  - name: sv_claim_diagnosis
+    description: >
+      One row per claim per diagnosis position. "Diagnosis in any position"
+      is only true if all eleven positions survive the flattening.
+    columns:
+      - name: bene_id
+        tests: [not_null]
+      - name: claim_date
+        tests: [not_null]
+      - name: dx_code
+        tests: [not_null]
+      - name: part
+        tests:
+          - accepted_values:
+              values: ["A", "B"]
+      - name: source
+        tests:
+          - accepted_values:
+              values: ["inpatient", "outpatient"]
+
+  - name: gd_diabetes_signals
+    description: >
+      One row per beneficiary carrying every signal the phenotypes consume.
+      Phenotypes differ only in the rule applied to these columns.
+    columns:
+      - name: bene_id
+        tests: [unique, not_null]
+      - name: ccw_diabetes
+        tests: [not_null]
+      - name: any_dx_days
+        tests: [not_null]
+      - name: has_recurring_dx
+        description: G1 evidence — chronic code appears on 2+ distinct days.
+        tests: [not_null]

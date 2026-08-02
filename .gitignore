@@ -1,0 +1,25 @@
+# Public data is downloaded, never committed — it belongs to CMS and MITRE and
+# anyone can fetch the identical files with scripts/fetch_data.py.
+data/raw/
+data/*.duckdb
+data/*.pdf
+data/dug.txt
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+.user.yml
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# editors / os
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

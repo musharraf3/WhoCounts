@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>WhoCounts — data fitness report</title><style>
+:root{--s:#fcfcfb;--p:#f9f9f7;--ink:#0b0b0b;--ink2:#52514e;--mut:#898781;
+--ring:rgba(11,11,11,.10);--grid:#e1e0d9;--band:#f2f1ec;
+--b:#2a78d6;--good:#0ca30c;--crit:#d03b3b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--p);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 28px 64px}
+h1{font-size:38px;letter-spacing:-.02em;margin-bottom:8px}
+.sub{font-size:17px;color:var(--ink2);max-width:760px;margin-bottom:28px}
+h2{font-size:21px;margin:34px 0 12px;letter-spacing:-.01em}
+.card{background:var(--s);border:1px solid var(--ring);border-radius:11px;padding:20px 22px;margin-bottom:16px}
+.gate{display:grid;grid-template-columns:34px 1fr 92px;gap:14px;align-items:start;
+padding:14px 0;border-bottom:1px solid var(--grid)}
+.gate:last-child{border-bottom:0}
+.gate .k{font-weight:700;color:var(--ink2)}
+.gate h3{font-size:15px;font-weight:640;margin-bottom:3px}
+.gate .m{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.gate .w{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.5}
+.gate blockquote{font-size:12.5px;color:var(--ink2);border-left:3px solid var(--grid);
+padding:6px 0 6px 12px;margin-top:8px;line-height:1.5}
+.pill{font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:20px;
+text-align:center;white-space:nowrap}
+.pill.p{background:#e7f7e7;color:#0a7d0a;border:1px solid #b9e6b9}
+.pill.f{background:#fbeaea;color:#a82c2c;border:1px solid #f0c6c6}
+.pill.u{background:var(--band);color:var(--ink2);border:1px solid var(--ring)}
+.verdict{border-radius:10px;padding:16px 20px;font-weight:600;line-height:1.5;margin-bottom:18px}
+.verdict.bad{background:#fbeaea;color:#8f2525;border:1px solid #f0c6c6}
+.verdict.ok{background:#e7f7e7;color:#0a5f0a;border:1px solid #b9e6b9}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--rule,#c3c2b7)}
+td{padding:10px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
+td.l{font-variant-numeric:normal}
+tr:last-child td{border-bottom:0}
+.supp{color:var(--mut);font-style:italic;font-variant-numeric:normal}
+.note{font-size:13px;color:var(--ink2);line-height:1.55;margin-top:10px}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid #c3c2b7;font-size:12.5px;color:var(--mut);line-height:1.6}
+</style></head><body><div class="wrap">
+<h1>WhoCounts</h1>
+<p class="sub">Cohort definitions scored against a reference standard — and a check on
+whether the data can support that score at all. Every figure below comes from the
+committed run.</p>
+
+<h2>1 · CMS 2008–2010 Data Entrepreneurs&#x27; Synthetic Public Use File (DE-SynPUF), Sample 1</h2>
+<div class="verdict bad">Validity metrics suppressed. Failed gates: G3, G4. Descriptive counts below remain valid.</div>
+<div class="card"><div class="gate"><div class="k">G1</div>
+          <div><h3>The same diagnosis code is re-asserted on separate dates</h3><div class="m">27.7% of condition-positive people carry the same code on 2+ distinct dates (13,192 of 47,709); threshold 10%</div>
+          <div class="w">The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody, and the output looks like a broken rule rather than absent data.</div></div>
+          <div class="pill p">PASS</div></div><div class="gate"><div class="k">G2</div>
+          <div><h3>Reference standard and signal actually disagree</h3><div class="m">false positives=2,738, false negatives=29,329</div>
+          <div class="w">Measuring how wrong a definition is requires the data to contain wrongness. When every signal is perfectly specific, precision is 100% by construction and carries no information about the real world.</div></div>
+          <div class="pill p">PASS</div></div><div class="gate"><div class="k">G3</div>
+          <div><h3>Inter-variable relationships preserved by the publisher</h3><div class="m">publisher states relationships were altered</div>
+          <div class="w">Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this — only the documentation does.</div><blockquote>DE-SynPUF User Manual, Appendix A: &quot;much of the interdependence and co-variation among variables has been altered on purpose to reduce the risk of re-identification, which significantly diminishes the true analytic utility of the file to produce reliable univariate and multivariate statistics such as conditional correlations and regression coefficients.&quot; Section 6 adds that &quot;analyses using the DE-SynPUF to draw inferences about Medicare beneficiaries, providers, or the Medicare program will be misleading and often incorrect.&quot;</blockquote></div>
+          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G4</div>
+          <div><h3>Reference standard is independent of the signals being scored</h3><div class="m">reference is itself computed from the same claims</div>
+          <div class="w">Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.</div><blockquote>The CCW chronic condition indicators are themselves claims-derived algorithms — CMS describes them as searching administrative claims for specific diagnosis, MS-DRG or procedure codes as a proxy for treatment. They are not chart-validated truth, so scoring a claims phenotype against them compares two algorithms over the same source data.</blockquote></div>
+          <div class="pill f">FAIL</div></div></div>
+
+<h2>2 · Five definitions over 114,538 people</h2>
+<div class="card">
+<table><thead><tr><th>definition</th><th>selected</th><th>share</th>
+<th>TP</th><th>FP</th><th>FN</th><th>sensitivity</th><th>PPV</th></tr></thead>
+<tbody><tr><td class="l"><b>ccw_official</b>
+          <span style="color:#898781">v1.0.0</span><br>
+          <span style="font-size:12.5px;color:#52514e">CCW official — 1 inpatient/SNF/HH claim, or 2 Part B claims 1+ day apart</span></td>
+          <td>21,118</td><td>18.4%</td>
+          <td>18,380</td><td>2,738</td><td>29,329</td>
+          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>any_one_claim</b>
+          <span style="color:#898781">v1.0.0</span><br>
+          <span style="font-size:12.5px;color:#52514e">Loose — any single claim carrying the code</span></td>
+          <td>38,050</td><td>33.2%</td>
+          <td>29,348</td><td>8,702</td><td>18,361</td>
+          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>two_outpatient</b>
+          <span style="color:#898781">v1.0.0</span><br>
+          <span style="font-size:12.5px;color:#52514e">Outpatient-only — 2 Part B claims 1+ day apart, ignoring inpatient</span></td>
+          <td>12,661</td><td>11.1%</td>
+          <td>11,122</td><td>1,539</td><td>36,587</td>
+          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>inpatient_only</b>
+          <span style="color:#898781">v1.0.0</span><br>
+          <span style="font-size:12.5px;color:#52514e">Inpatient-only — 1 Part A claim</span></td>
+          <td>11,264</td><td>9.8%</td>
+          <td>9,967</td><td>1,297</td><td>37,742</td>
+          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>ccw_narrow_codes</b>
+          <span style="color:#898781">v1.0.0</span><br>
+          <span style="font-size:12.5px;color:#52514e">CCW rule, narrowed code set — 250.xx only, no complication codes</span></td>
+          <td>20,530</td><td>17.9%</td>
+          <td>17,893</td><td>2,637</td><td>29,816</td>
+          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr></tbody></table>
+<p class="note"><b>Confusion counts are shown even when validity is suppressed.</b>
+They are counts of rows in a file, which stays factual. What is suppressed is their
+interpretation as a measure of how well a definition finds real patients.</p>
+</div>
+
+<h2>3 · What survives the gates</h2>
+<div class="card">
+<p class="note" style="margin-top:0"><b>3.38×</b> between the widest
+(any_one_claim, 38,050) and narrowest
+(inpatient_only, 11,264) definition —
+<b>26,786 people</b> sit in one list and not the other.</p>
+<table style="margin-top:14px"><thead><tr><th>definition pair</th>
+<th>people who change status</th><th>overlap</th></tr></thead>
+<tbody><tr><td class="l">any_one_claim vs inpatient_only</td><td>26,786</td><td>30%</td></tr><tr><td class="l">any_one_claim vs two_outpatient</td><td>25,389</td><td>33%</td></tr><tr><td class="l">two_outpatient vs inpatient_only</td><td>18,311</td><td>13%</td></tr><tr><td class="l">any_one_claim vs ccw_narrow_codes</td><td>17,520</td><td>54%</td></tr><tr><td class="l">ccw_official vs any_one_claim</td><td>16,932</td><td>56%</td></tr><tr><td class="l">inpatient_only vs ccw_narrow_codes</td><td>9,924</td><td>52%</td></tr><tr><td class="l">ccw_official vs inpatient_only</td><td>9,854</td><td>53%</td></tr><tr><td class="l">ccw_official vs two_outpatient</td><td>8,457</td><td>60%</td></tr><tr><td class="l">two_outpatient vs ccw_narrow_codes</td><td>8,393</td><td>60%</td></tr><tr><td class="l">ccw_official vs ccw_narrow_codes</td><td>588</td><td>97%</td></tr></tbody></table>
+</div>
+
+<h2>4 · Synthea sample synthetic patient records (CSV, latest)</h2>
+<div class="verdict bad">Validity metrics suppressed. Failed gates: G1, G2. Descriptive counts below remain valid.</div>
+<div class="card"><div class="gate"><div class="k">G1</div>
+          <div><h3>The same diagnosis code is re-asserted on separate dates</h3><div class="m">0.0% of condition-positive people carry the same code on 2+ distinct dates (0 of 15); threshold 10%</div>
+          <div class="w">The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody, and the output looks like a broken rule rather than absent data.</div></div>
+          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G2</div>
+          <div><h3>Reference standard and signal actually disagree</h3><div class="m">false positives=0, false negatives=5</div>
+          <div class="w">Measuring how wrong a definition is requires the data to contain wrongness. When every signal is perfectly specific, precision is 100% by construction and carries no information about the real world.</div></div>
+          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G3</div>
+          <div><h3>Inter-variable relationships preserved by the publisher</h3><div class="m">publisher states relationships are preserved</div>
+          <div class="w">Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this — only the documentation does.</div><blockquote>Synthea generates records forward from disease modules rather than by perturbing real records, so relationships between a condition and its downstream labs, medications and encounters are generated intact. Published validation nonetheless found it models demographics and service probability well but heterogeneous outcomes poorly (Chen et al., JAMIA Open / PMC6416981).</blockquote></div>
+          <div class="pill p">PASS</div></div><div class="gate"><div class="k">G4</div>
+          <div><h3>Reference standard is independent of the signals being scored</h3><div class="m">reference derived independently (e.g. chart review)</div>
+          <div class="w">Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.</div><blockquote>The condition record is emitted by the generative module itself rather than inferred from claims, so it is independent of the observable signals a phenotype would use. This is the one gate Synthea passes cleanly, and it is why the dataset is attractive for this work before you measure G1 and G2.</blockquote></div>
+          <div class="pill p">PASS</div></div></div>
+<p class="note">Reference positives: 15 of 108
+patients. The two datasets fail on opposite gates — each has what the other lacks,
+and neither passes all four.</p>
+
+<footer>
+Data: CMS 2008–2010 DE-SynPUF Sample 1 (public domain) · Synthea sample records
+(MITRE, Apache 2.0). Definitions: CMS Chronic Conditions Data Warehouse algorithms.
+Synthetic data throughout — no patient information of any kind.<br>
+<b>This is not a validity study.</b> No number here estimates how a phenotype performs
+on real patients; that is the finding rather than a caveat. Personal project, not
+affiliated with or representing any employer.
+</footer>
+</div></body></html>

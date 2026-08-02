@@ -1,0 +1,3 @@
+# Everything here is free and open source. No account, no API key, no licence.
+duckdb>=1.0
+dbt-duckdb>=1.8

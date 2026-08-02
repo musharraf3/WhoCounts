@@ -1,0 +1,8 @@
+# Local DuckDB file. No server, no cloud account, no cost.
+whocounts:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/whocounts.duckdb
+      threads: 4

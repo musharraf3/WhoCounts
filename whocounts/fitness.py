@@ -1,0 +1,177 @@
+"""The gates. This is the part of WhoCounts that does not exist elsewhere.
+
+Scoring a cohort definition against a reference standard is routine. What is
+missing is a check on whether the dataset underneath can support that score at
+all. Four ways it can fail to, each one silent in the output:
+
+  G1  RECURRENCE     Chronic diagnosis codes never repeat, so any rule of the
+                     form "N claims in a window" is untestable. It will score
+                     zero and look like a bad rule instead of absent data.
+
+  G2  MISCLASSIFICATION
+                     The reference standard and the observable signal never
+                     disagree. With no false positives anywhere, precision is
+                     100% by construction and means nothing.
+
+  G3  COVARIATION    The publisher states that relationships between variables
+                     were altered during synthesis or de-identification. This
+                     is NOT computable from the data -- the file looks fine.
+                     You only find it by reading the manual.
+
+  G4  INDEPENDENCE   The reference standard is derived from the same signals as
+                     the phenotype being scored, so the comparison is partly
+                     circular and the agreement is inflated by construction.
+
+G1 and G2 are measured. G3 and G4 are declared, because no amount of staring at
+the data reveals them. A dataset that passes the two measurable gates and fails
+a declared one is the dangerous case: everything looks publishable.
+
+When a gate fails, validity metrics are suppressed. Descriptive results still
+come through, because those remain honest.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import Enum
+
+
+class Verdict(str, Enum):
+    PASS = "pass"
+    FAIL = "fail"
+    UNKNOWN = "unknown"
+
+    @property
+    def plain(self) -> str:
+        return {
+            "pass": "OK to score",
+            "fail": "Cannot score validity",
+            "unknown": "Not established",
+        }[self.value]
+
+
+@dataclass
+class GateResult:
+    gate: str
+    title: str
+    verdict: Verdict
+    measured: str
+    why_it_matters: str
+    evidence: str = ""
+
+    @property
+    def blocks_validity(self) -> bool:
+        return self.verdict is not Verdict.PASS
+
+
+@dataclass
+class FitnessReport:
+    dataset: str
+    gates: list[GateResult] = field(default_factory=list)
+
+    @property
+    def can_report_validity(self) -> bool:
+        return not any(g.blocks_validity for g in self.gates)
+
+    @property
+    def blocking(self) -> list[GateResult]:
+        return [g for g in self.gates if g.blocks_validity]
+
+    def verdict_line(self) -> str:
+        if self.can_report_validity:
+            return (f"{self.dataset}: all four gates pass — sensitivity, "
+                    f"specificity and PPV may be reported.")
+        names = ", ".join(g.gate for g in self.blocking)
+        return (f"{self.dataset}: validity metrics SUPPRESSED — "
+                f"{len(self.blocking)} gate(s) failed ({names}). "
+                f"Descriptive counts remain valid.")
+
+
+# --------------------------------------------------------------------------
+# G1 and G2 are computed from the data.
+# --------------------------------------------------------------------------
+
+def gate_recurrence(n_condition_positive: int, n_with_reasserted_code: int,
+                    min_share: float = 0.10) -> GateResult:
+    """Is the SAME code re-asserted on separate dates?
+
+    Measured on the identical code rather than on the code set, deliberately.
+    A set-level count is flattered by complications that onset at different
+    times: three different diabetes codes on three dates looks like recurrence
+    while no diagnosis was ever restated. Re-assertion of one code is what a
+    claims rule actually relies on, so that is what gets measured.
+    """
+    share = (n_with_reasserted_code / n_condition_positive
+             if n_condition_positive else 0.0)
+    ok = share >= min_share
+    return GateResult(
+        gate="G1",
+        title="The same diagnosis code is re-asserted on separate dates",
+        verdict=Verdict.PASS if ok else Verdict.FAIL,
+        measured=f"{share * 100:.1f}% of condition-positive people carry the same "
+                 f"code on 2+ distinct dates ({n_with_reasserted_code:,} of "
+                 f"{n_condition_positive:,}); threshold {min_share * 100:.0f}%",
+        why_it_matters=("The most widely used claims phenotypes require two or "
+                        "more claims. If the data records a chronic diagnosis "
+                        "only once, those rules identify nobody, and the output "
+                        "looks like a broken rule rather than absent data."),
+    )
+
+
+def gate_misclassification(false_positives: int, false_negatives: int) -> GateResult:
+    """Does the data contain any disagreement at all?"""
+    ok = false_positives > 0 and false_negatives > 0
+    return GateResult(
+        gate="G2",
+        title="Reference standard and signal actually disagree",
+        verdict=Verdict.PASS if ok else Verdict.FAIL,
+        measured=f"false positives={false_positives:,}, "
+                 f"false negatives={false_negatives:,}",
+        why_it_matters=("Measuring how wrong a definition is requires the data "
+                        "to contain wrongness. When every signal is perfectly "
+                        "specific, precision is 100% by construction and "
+                        "carries no information about the real world."),
+    )
+
+
+# --------------------------------------------------------------------------
+# G3 and G4 are declared, because they are invisible in the data.
+# --------------------------------------------------------------------------
+
+def gate_covariation(preserved: bool | None, evidence: str) -> GateResult:
+    """Did the publisher preserve relationships between variables?"""
+    verdict = (Verdict.UNKNOWN if preserved is None
+               else Verdict.PASS if preserved else Verdict.FAIL)
+    return GateResult(
+        gate="G3",
+        title="Inter-variable relationships preserved by the publisher",
+        verdict=verdict,
+        measured={None: "publisher makes no statement",
+                  True: "publisher states relationships are preserved",
+                  False: "publisher states relationships were altered"}[preserved],
+        why_it_matters=("Validity is a statement about the relationship between "
+                        "a claim signal and a condition flag. If that "
+                        "relationship was deliberately altered for disclosure "
+                        "control, the measurement describes the synthesis "
+                        "process, not clinical reality. Nothing in the file "
+                        "reveals this — only the documentation does."),
+        evidence=evidence,
+    )
+
+
+def gate_independence(reference_is_independent: bool, evidence: str) -> GateResult:
+    """Is the reference standard derived independently of the phenotype?"""
+    return GateResult(
+        gate="G4",
+        title="Reference standard is independent of the signals being scored",
+        verdict=Verdict.PASS if reference_is_independent else Verdict.FAIL,
+        measured=("reference derived independently (e.g. chart review)"
+                  if reference_is_independent
+                  else "reference is itself computed from the same claims"),
+        why_it_matters=("Scoring a claims rule against a flag that was itself "
+                        "produced by a claims rule measures the distance "
+                        "between two algorithms, not the distance from either "
+                        "one to the patient. Agreement is inflated and the "
+                        "inflation cannot be estimated from within the data."),
+        evidence=evidence,
+    )

@@ -1,0 +1,50 @@
+name: pipeline
+
+# The point of running this in CI is not the badge. It is that the public data
+# is fetched from CMS and MITRE on a machine that has never seen this project,
+# the warehouse is rebuilt from nothing, and the numbers in the README have to
+# come out the same. If CMS renames a file, this goes red and I find out.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Monthly, to catch upstream files moving or disappearing.
+    - cron: "17 6 1 * *"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Fetch public data
+        run: python scripts/fetch_data.py
+
+      - name: Build warehouse and run data contracts
+        working-directory: dbt
+        env:
+          DBT_PROFILES_DIR: .
+        run: dbt build
+
+      - name: Run gates and definitions
+        run: python evals/run_all.py
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: whocounts-report
+          path: |
+            report/index.html
+            results/results.json
