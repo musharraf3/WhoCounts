@@ -10,9 +10,16 @@ clean-targets: ["target", "dbt_packages"]
 vars:
   # The CCW reference period is two years. Everything downstream reads these
   # rather than hard-coding dates into a rule.
+  #
+  # Two windows because there are two eras of public Medicare data: DE-SynPUF
+  # is ICD-9 and stops in 2010, the synthetic RIF release is ICD-10 and runs to
+  # March 2023. Both are two full calendar years.
   window_start: "2008-01-01"
   window_end: "2009-12-31"
+  rif_window_start: "2021-01-01"
+  rif_window_end: "2022-12-31"
   raw_dir: "../data/raw"
+  rif_dir: "../data/rif"
 
 models:
   whocounts:

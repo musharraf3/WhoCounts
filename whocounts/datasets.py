@@ -83,4 +83,33 @@ SYNTHEA = DatasetManifest(
 )
 
 
-ALL: dict[str, DatasetManifest] = {d.key: d for d in (DESYNPUF, SYNTHEA)}
+SYNTHETIC_RIF = DatasetManifest(
+    key="rif",
+    name="CMS Synthetic Medicare Enrollment, FFS Claims and Part D Events (RIF), 2015–2023",
+    publisher="Centers for Medicare & Medicaid Services",
+    url=("https://data.cms.gov/collection/synthetic-medicare-enrollment-"
+         "fee-for-service-claims-and-prescription-drug-event"),
+    license="Public, free download, no DUA",
+    covariation_preserved=False,
+    covariation_evidence=(
+        'Synthetic RIF User Guide (May 2023), §1: these files "have very limited '
+        'inferential research value and should not be used draw conclusions about '
+        'Medicare beneficiaries due to the synthetic processes used to create the '
+        'files." §2.1 adds that the data "should not be used for clinical discovery '
+        'and scientific inference." CMS\'s own comparison against real claims (§5.1) '
+        'found few association rules in common, noting "the synthetic data will '
+        'typically only use one code for diabetes while the real data might have '
+        'dozens of different diabetes codes indicating various stages of disease."'),
+    reference_standard="none — the file ships the MBSF Base segment only",
+    reference_independent=False,
+    reference_evidence=(
+        "The beneficiary file carries 185 columns of enrollment, entitlement, "
+        "plan and dual-status detail and not one chronic-condition indicator. "
+        "The MBSF Chronic Conditions segment, which is where CCW flags live, is "
+        "not part of this release. There is no standard in the file to score a "
+        "phenotype against."),
+)
+
+
+ALL: dict[str, DatasetManifest] = {
+    d.key: d for d in (SYNTHETIC_RIF, DESYNPUF, SYNTHEA)}

@@ -86,69 +86,88 @@ def _cohorts(cohorts: list[dict]) -> str:
     return "".join(rows)
 
 
+_ERA = {"rif": "ICD-10 · 2015–2023 · what you would reach for today",
+        "desynpuf": "ICD-9 · 2008–2010 · the one that ships a reference standard",
+        "synthea": "SNOMED · native CSV export · where this project started"}
+
+
+def _verdict_block(r: dict) -> str:
+    cls = "ok" if r["can_report_validity"] else "bad"
+    failed = [g["gate"] for g in r["gates"] if g["verdict"] != "pass"]
+    msg = ("All four gates pass — validity metrics may be reported."
+           if r["can_report_validity"] else
+           f"Validity metrics suppressed. Failed gates: {', '.join(failed)}. "
+           f"Descriptive counts remain valid.")
+    return f'<div class="verdict {cls}">{msg}</div>'
+
+
+def _section(n: int, key: str, r: dict) -> str:
+    body = [f"<h2>{n} · {_e(r['dataset'])}</h2>",
+            f'<p class="note" style="margin:-6px 0 12px">{_e(_ERA[key])}</p>',
+            _verdict_block(r),
+            f'<div class="card">{_gates(r["gates"])}</div>']
+
+    if r.get("cohorts"):
+        body.append(f"""<div class="card">
+        <table><thead><tr><th>definition</th><th>selected</th><th>share</th>
+        <th>TP</th><th>FP</th><th>FN</th><th>sensitivity</th><th>PPV</th></tr></thead>
+        <tbody>{_cohorts(r['cohorts'])}</tbody></table>
+        <p class="note"><b>Confusion counts print even when validity is suppressed.</b>
+        They count rows in a file, which stays factual. What is suppressed is reading
+        them as a measure of how well a definition finds real patients. Where the
+        dataset ships no reference standard at all, they are zero because the
+        quantity is undefined rather than small.</p></div>""")
+
+    if r.get("swing"):
+        sw = r["swing"]
+        pair_rows = "".join(
+            f'<tr><td class="l">{_e(p["left"])} vs {_e(p["right"])}</td>'
+            f'<td>{p["disagreement"]:,}</td><td>{p["jaccard"] * 100:.0f}%</td></tr>'
+            for p in sorted(r["pairs"], key=lambda p: -p["disagreement"]))
+        body.append(f"""<div class="card">
+        <p class="note" style="margin-top:0"><b>{sw['ratio']:.2f}×</b> between the widest
+        ({_e(sw['largest'][0])}, {sw['largest'][1]:,}) and narrowest
+        ({_e(sw['smallest'][0])}, {sw['smallest'][1]:,}) definition —
+        <b>{sw['in_larger_not_smaller']:,} people</b> sit in one list and not the other.</p>
+        <table style="margin-top:14px"><thead><tr><th>definition pair</th>
+        <th>people who change status</th><th>overlap</th></tr></thead>
+        <tbody>{pair_rows}</tbody></table></div>""")
+    return "".join(body)
+
+
 def render(results: dict) -> str:
-    d = results["desynpuf"]
-    s = results["synthea"]
-    sw = d["swing"]
-    pairs = sorted(d["pairs"], key=lambda p: -p["disagreement"])
+    order = [k for k in ("rif", "desynpuf", "synthea") if k in results]
+    sections = "".join(_section(i, k, results[k]) for i, k in enumerate(order, 1))
 
-    pair_rows = "".join(
-        f'<tr><td class="l">{_e(p["left"])} vs {_e(p["right"])}</td>'
-        f'<td>{p["disagreement"]:,}</td><td>{p["jaccard"] * 100:.0f}%</td></tr>'
-        for p in pairs)
-
-    def verdict_block(r: dict) -> str:
-        cls = "ok" if r["can_report_validity"] else "bad"
-        failed = [g["gate"] for g in r["gates"] if g["verdict"] != "pass"]
-        msg = ("All four gates pass — validity metrics may be reported."
-               if r["can_report_validity"] else
-               f"Validity metrics suppressed. Failed gates: {', '.join(failed)}. "
-               f"Descriptive counts below remain valid.")
-        return f'<div class="verdict {cls}">{msg}</div>'
+    grid_rows = "".join(
+        f'<tr><td class="l"><b>{_e(k)}</b><br>'
+        f'<span style="font-size:12px;color:#52514e">{_e(_ERA[k])}</span></td>' +
+        "".join(
+            f'<td>{"PASS" if g["verdict"] == "pass" else "FAIL"}</td>'
+            for g in sorted(results[k]["gates"], key=lambda g: g["gate"])) +
+        f'<td class="l">{"reportable" if results[k]["can_report_validity"] else "suppressed"}</td></tr>'
+        for k in order)
 
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>WhoCounts — data fitness report</title><style>{_CSS}</style></head><body><div class="wrap">
 <h1>WhoCounts</h1>
 <p class="sub">Cohort definitions scored against a reference standard — and a check on
-whether the data can support that score at all. Every figure below comes from the
-committed run.</p>
+whether the data can support that score at all. Three public datasets, most recent
+first. Every figure comes from the committed run.</p>
 
-<h2>1 · {_e(d['dataset'])}</h2>
-{verdict_block(d)}
-<div class="card">{_gates(d['gates'])}</div>
+<div class="card"><table><thead><tr><th>dataset</th><th>G1</th><th>G2</th>
+<th>G3</th><th>G4</th><th>validity</th></tr></thead>
+<tbody>{grid_rows}</tbody></table>
+<p class="note"><b>Not one of the three passes all four gates</b>, and the most
+recent one fails all four.</p></div>
 
-<h2>2 · Five definitions over {d['population']:,} people</h2>
-<div class="card">
-<table><thead><tr><th>definition</th><th>selected</th><th>share</th>
-<th>TP</th><th>FP</th><th>FN</th><th>sensitivity</th><th>PPV</th></tr></thead>
-<tbody>{_cohorts(d['cohorts'])}</tbody></table>
-<p class="note"><b>Confusion counts are shown even when validity is suppressed.</b>
-They are counts of rows in a file, which stays factual. What is suppressed is their
-interpretation as a measure of how well a definition finds real patients.</p>
-</div>
-
-<h2>3 · What survives the gates</h2>
-<div class="card">
-<p class="note" style="margin-top:0"><b>{sw['ratio']:.2f}×</b> between the widest
-({_e(sw['largest'][0])}, {sw['largest'][1]:,}) and narrowest
-({_e(sw['smallest'][0])}, {sw['smallest'][1]:,}) definition —
-<b>{sw['in_larger_not_smaller']:,} people</b> sit in one list and not the other.</p>
-<table style="margin-top:14px"><thead><tr><th>definition pair</th>
-<th>people who change status</th><th>overlap</th></tr></thead>
-<tbody>{pair_rows}</tbody></table>
-</div>
-
-<h2>4 · {_e(s['dataset'])}</h2>
-{verdict_block(s)}
-<div class="card">{_gates(s['gates'])}</div>
-<p class="note">Reference positives: {s['reference_positive']:,} of {s['population']:,}
-patients. The two datasets fail on opposite gates — each has what the other lacks,
-and neither passes all four.</p>
+{sections}
 
 <footer>
-Data: CMS 2008–2010 DE-SynPUF Sample 1 (public domain) · Synthea sample records
-(MITRE, Apache 2.0). Definitions: CMS Chronic Conditions Data Warehouse algorithms.
-Synthetic data throughout — no patient information of any kind.<br>
+Data: CMS Synthetic Medicare Enrollment, FFS Claims and Part D Events, 2015–2023 ·
+CMS 2008–2010 DE-SynPUF Sample 1 · Synthea sample records (MITRE, Apache 2.0).
+All public, no data use agreement. Definitions: CMS Chronic Conditions Data
+Warehouse algorithms. Synthetic data throughout — no patient information of any kind.<br>
 <b>This is not a validity study.</b> No number here estimates how a phenotype performs
 on real patients; that is the finding rather than a caveat. Personal project, not
 affiliated with or representing any employer.

@@ -1,4 +1,197 @@
 {
+  "rif": {
+    "dataset": "CMS Synthetic Medicare Enrollment, FFS Claims and Part D Events (RIF), 2015\u20132023",
+    "population": 8671,
+    "reference_positive": 0,
+    "can_report_validity": false,
+    "gates": [
+      {
+        "gate": "G1",
+        "title": "The same diagnosis code recurs at a plausible rate",
+        "verdict": "fail",
+        "measured": "99.6% of condition-positive people carry the same code on 2+ distinct dates (3,225 of 3,239); band 10\u201390% \u2014 above ceiling \u2014 saturated; every definition collapses onto the same cohort",
+        "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.",
+        "evidence": ""
+      },
+      {
+        "gate": "G2",
+        "title": "Reference standard and signal actually disagree",
+        "verdict": "fail",
+        "measured": "no reference standard ships with this dataset",
+        "why": "Sensitivity and PPV are statements about agreement with some standard. With no standard in the file there is nothing to agree or disagree with, so these quantities are undefined rather than merely uncertain.",
+        "evidence": "The beneficiary file carries 185 columns of enrollment, entitlement, plan and dual-status detail and not one chronic-condition indicator. The MBSF Chronic Conditions segment, which is where CCW flags live, is not part of this release. There is no standard in the file to score a phenotype against."
+      },
+      {
+        "gate": "G3",
+        "title": "Inter-variable relationships preserved by the publisher",
+        "verdict": "fail",
+        "measured": "publisher states relationships were altered",
+        "why": "Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this \u2014 only the documentation does.",
+        "evidence": "Synthetic RIF User Guide (May 2023), \u00a71: these files \"have very limited inferential research value and should not be used draw conclusions about Medicare beneficiaries due to the synthetic processes used to create the files.\" \u00a72.1 adds that the data \"should not be used for clinical discovery and scientific inference.\" CMS's own comparison against real claims (\u00a75.1) found few association rules in common, noting \"the synthetic data will typically only use one code for diabetes while the real data might have dozens of different diabetes codes indicating various stages of disease.\""
+      },
+      {
+        "gate": "G4",
+        "title": "Reference standard is independent of the signals being scored",
+        "verdict": "fail",
+        "measured": "reference is itself computed from the same claims",
+        "why": "Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.",
+        "evidence": "The beneficiary file carries 185 columns of enrollment, entitlement, plan and dual-status detail and not one chronic-condition indicator. The MBSF Chronic Conditions segment, which is where CCW flags live, is not part of this release. There is no standard in the file to score a phenotype against."
+      }
+    ],
+    "cohorts": [
+      {
+        "id": "ccw_official",
+        "version": "1.0.0",
+        "label": "CCW official \u2014 1 inpatient/SNF/HH claim, or 2 Part B claims 1+ day apart",
+        "n": 3178,
+        "share": 0.36650905316572485,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      },
+      {
+        "id": "any_one_claim",
+        "version": "1.0.0",
+        "label": "Loose \u2014 any single claim carrying the code",
+        "n": 3239,
+        "share": 0.37354399723215315,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      },
+      {
+        "id": "two_outpatient",
+        "version": "1.0.0",
+        "label": "Outpatient-only \u2014 2 Part B claims 1+ day apart, ignoring inpatient",
+        "n": 3174,
+        "share": 0.3660477453580902,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      },
+      {
+        "id": "inpatient_only",
+        "version": "1.0.0",
+        "label": "Inpatient-only \u2014 1 Part A claim",
+        "n": 1308,
+        "share": 0.15084765309652867,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      },
+      {
+        "id": "ccw_narrow_codes",
+        "version": "1.0.0",
+        "label": "CCW rule, narrowed code set \u2014 250.xx only, no complication codes",
+        "n": 3178,
+        "share": 0.36650905316572485,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "sensitivity": null,
+        "ppv": null,
+        "suppressed": true
+      }
+    ],
+    "swing": {
+      "sizes": {
+        "ccw_official": 3178,
+        "any_one_claim": 3239,
+        "two_outpatient": 3174,
+        "inpatient_only": 1308,
+        "ccw_narrow_codes": 3178
+      },
+      "smallest": [
+        "inpatient_only",
+        1308
+      ],
+      "largest": [
+        "any_one_claim",
+        3239
+      ],
+      "ratio": 2.4762996941896023,
+      "in_larger_not_smaller": 1931
+    },
+    "pairs": [
+      {
+        "left": "ccw_official",
+        "right": "any_one_claim",
+        "disagreement": 61,
+        "jaccard": 0.981167026860142
+      },
+      {
+        "left": "ccw_official",
+        "right": "two_outpatient",
+        "disagreement": 4,
+        "jaccard": 0.9987413467589679
+      },
+      {
+        "left": "ccw_official",
+        "right": "inpatient_only",
+        "disagreement": 1870,
+        "jaccard": 0.4115796098174953
+      },
+      {
+        "left": "ccw_official",
+        "right": "ccw_narrow_codes",
+        "disagreement": 0,
+        "jaccard": 1.0
+      },
+      {
+        "left": "any_one_claim",
+        "right": "two_outpatient",
+        "disagreement": 65,
+        "jaccard": 0.9799320778017907
+      },
+      {
+        "left": "any_one_claim",
+        "right": "inpatient_only",
+        "disagreement": 1931,
+        "jaccard": 0.4038283420808892
+      },
+      {
+        "left": "any_one_claim",
+        "right": "ccw_narrow_codes",
+        "disagreement": 61,
+        "jaccard": 0.981167026860142
+      },
+      {
+        "left": "two_outpatient",
+        "right": "inpatient_only",
+        "disagreement": 1874,
+        "jaccard": 0.41032095657646317
+      },
+      {
+        "left": "two_outpatient",
+        "right": "ccw_narrow_codes",
+        "disagreement": 4,
+        "jaccard": 0.9987413467589679
+      },
+      {
+        "left": "inpatient_only",
+        "right": "ccw_narrow_codes",
+        "disagreement": 1870,
+        "jaccard": 0.4115796098174953
+      }
+    ]
+  },
   "desynpuf": {
     "dataset": "CMS 2008\u20132010 Data Entrepreneurs' Synthetic Public Use File (DE-SynPUF), Sample 1",
     "population": 114538,
@@ -7,10 +200,10 @@
     "gates": [
       {
         "gate": "G1",
-        "title": "The same diagnosis code is re-asserted on separate dates",
+        "title": "The same diagnosis code recurs at a plausible rate",
         "verdict": "pass",
-        "measured": "27.7% of condition-positive people carry the same code on 2+ distinct dates (13,192 of 47,709); threshold 10%",
-        "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody, and the output looks like a broken rule rather than absent data.",
+        "measured": "27.7% of condition-positive people carry the same code on 2+ distinct dates (13,192 of 47,709); band 10\u201390% \u2014 inside the plausible band",
+        "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.",
         "evidence": ""
       },
       {
@@ -201,17 +394,17 @@
     "gates": [
       {
         "gate": "G1",
-        "title": "The same diagnosis code is re-asserted on separate dates",
+        "title": "The same diagnosis code recurs at a plausible rate",
         "verdict": "fail",
-        "measured": "0.0% of condition-positive people carry the same code on 2+ distinct dates (0 of 15); threshold 10%",
-        "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody, and the output looks like a broken rule rather than absent data.",
+        "measured": "0.0% of condition-positive people carry the same code on 2+ distinct dates (0 of 15); band 10\u201390% \u2014 below floor \u2014 N-claims rules identify nobody",
+        "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.",
         "evidence": ""
       },
       {
         "gate": "G2",
         "title": "Reference standard and signal actually disagree",
         "verdict": "fail",
-        "measured": "false positives=0, false negatives=5",
+        "measured": "false positives=0, false negatives=15",
         "why": "Measuring how wrong a definition is requires the data to contain wrongness. When every signal is perfectly specific, precision is 100% by construction and carries no information about the real world.",
         "evidence": ""
       },

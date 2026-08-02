@@ -9,7 +9,7 @@
     --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
     --grid:#e1e0d9; --rule:#c3c2b7; --ring:rgba(11,11,11,.10);
     --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4;
-    --good:#0ca30c; --crit:#d03b3b; --warn:#fab219;
+    --good:#0ca30c; --crit:#d03b3b;
     --band:#f2f1ec;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -19,31 +19,27 @@
     -webkit-font-smoothing:antialiased;
   }
   .page{padding:44px 52px 40px}
-  .tnum{font-variant-numeric:tabular-nums}
 
-  /* ---------- header ---------- */
   header{border-bottom:3px solid var(--ink); padding-bottom:20px; margin-bottom:26px}
   .kicker{font-size:12.5px; letter-spacing:.14em; text-transform:uppercase;
           color:var(--muted); font-weight:600}
   h1{font-size:47px; line-height:1.04; letter-spacing:-.022em; margin:8px 0 10px; font-weight:700}
-  .thesis{font-size:20px; color:var(--ink2); max-width:1180px; line-height:1.45}
+  .thesis{font-size:20px; color:var(--ink2); max-width:1210px; line-height:1.45}
   .thesis b{color:var(--ink); font-weight:600}
   .meta{display:flex; gap:26px; margin-top:18px; flex-wrap:wrap}
   .meta div{font-size:13px; color:var(--ink2)}
   .meta span{display:block; font-size:20px; color:var(--ink); font-weight:650;
              font-variant-numeric:tabular-nums; letter-spacing:-.01em}
 
-  /* ---------- section scaffolding ---------- */
   section{margin-bottom:30px}
   .shead{display:flex; align-items:baseline; gap:14px; margin-bottom:14px}
   .snum{font-size:12px; font-weight:700; color:var(--surface); background:var(--ink);
         width:23px; height:23px; border-radius:50%; display:grid; place-items:center;
         flex:0 0 auto; transform:translateY(2px)}
   .shead h2{font-size:22px; letter-spacing:-.012em; font-weight:670}
-  .shead p{font-size:14.5px; color:var(--muted); margin-left:auto; text-align:right; max-width:620px}
+  .shead p{font-size:14.5px; color:var(--muted); margin-left:auto; text-align:right; max-width:640px}
   .card{background:var(--surface); border:1px solid var(--ring); border-radius:12px; padding:22px 24px}
 
-  /* ---------- band 1: the question ---------- */
   .q{display:grid; grid-template-columns:1.15fr 1fr; gap:22px}
   .quote{font-size:26px; line-height:1.35; letter-spacing:-.012em; font-weight:600}
   .quote small{display:block; font-size:14px; font-weight:400; color:var(--muted);
@@ -55,27 +51,30 @@
   .ask p{font-size:13.5px; color:var(--ink2); line-height:1.45}
   .ask .n{font-size:22px; font-weight:700; color:var(--s2); line-height:1; flex:0 0 auto}
 
-  /* ---------- band 2: the bars ---------- */
-  .bars{display:grid; gap:9px; margin-top:4px}
-  .row{display:grid; grid-template-columns:290px 1fr 96px; align-items:center; gap:16px}
-  .rlab{font-size:13.5px; text-align:right; line-height:1.28}
-  .rlab b{display:block; font-size:14px; font-weight:620}
-  .rlab i{font-style:normal; font-size:11.5px; color:var(--muted)}
-  .track{height:30px; background:var(--band); border-radius:5px; position:relative}
-  .fill{height:30px; border-radius:5px 4px 4px 5px}
-  .rval{font-size:16px; font-weight:670; font-variant-numeric:tabular-nums; text-align:right}
-  .rval i{display:block; font-style:normal; font-size:11.5px; color:var(--muted); font-weight:400}
-  .refline{position:absolute; top:-7px; bottom:-7px; width:2px; background:var(--ink);
-           opacity:.42}
-  .reftag{position:absolute; top:-24px; transform:translateX(-50%); font-size:11px;
-          color:var(--ink2); white-space:nowrap; font-weight:600}
-  .swing{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:20px}
-  .sw{border:1px solid var(--ring); border-radius:10px; padding:16px 18px; background:var(--band)}
-  .sw b{font-size:30px; font-variant-numeric:tabular-nums; letter-spacing:-.02em; display:block}
-  .sw span{font-size:13.5px; color:var(--ink2); display:block; margin-top:4px; line-height:1.42}
-  .sw.hi{background:#fdf3ee; border-color:#f3d4c3}
+  /* definitions, two panels */
+  .defs{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+  .panel{background:var(--surface); border:1px solid var(--ring); border-radius:12px; overflow:hidden}
+  .panel.lead{border:2px solid var(--ink)}
+  .ph{padding:14px 20px; background:var(--band); border-bottom:1px solid var(--ring)}
+  .ph b{font-size:16px; font-weight:670; display:block}
+  .ph span{font-size:12.5px; color:var(--ink2)}
+  .ph .badge{float:right; font-size:10.5px; font-weight:700; letter-spacing:.08em;
+             text-transform:uppercase; background:var(--ink); color:var(--surface);
+             padding:3px 9px; border-radius:20px}
+  .pb{padding:18px 20px}
+  .bars{display:grid; gap:8px}
+  .row{display:grid; grid-template-columns:158px 1fr 78px; align-items:center; gap:12px}
+  .rlab{font-size:12.5px; text-align:right; line-height:1.25; font-weight:600}
+  .rlab i{display:block; font-style:normal; font-size:10.5px; color:var(--muted); font-weight:400}
+  .track{height:26px; background:var(--band); border-radius:5px}
+  .fill{height:26px; border-radius:5px 4px 4px 5px}
+  .rval{font-size:14.5px; font-weight:670; font-variant-numeric:tabular-nums; text-align:right}
+  .rval i{display:block; font-style:normal; font-size:10.5px; color:var(--muted); font-weight:400}
+  .verdictline{margin-top:16px; padding:13px 15px; border-radius:9px; font-size:13.5px; line-height:1.45}
+  .verdictline.bad{background:#fdf3ee; border:1px solid #f3d4c3; color:#8a3d16}
+  .verdictline.good{background:var(--band); border:1px solid var(--ring); color:var(--ink2)}
+  .verdictline b{font-weight:680}
 
-  /* ---------- band 3: pipeline ---------- */
   .flow{display:grid; grid-template-columns:repeat(4,1fr) 30px repeat(2,1fr); gap:12px; align-items:stretch}
   .step{background:var(--surface); border:1px solid var(--ring); border-radius:10px;
         padding:14px 15px; display:flex; flex-direction:column}
@@ -93,7 +92,6 @@
   .step.out{border:2px solid var(--good); background:#f4fbf4}
   .step.out .tool{color:#0a7d0a}
 
-  /* ---------- band 4: gates ---------- */
   .gates{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
   .gate{background:var(--surface); border:1px solid var(--ring); border-radius:11px; padding:16px 17px}
   .gate .gid{display:flex; align-items:center; gap:8px; margin-bottom:8px}
@@ -105,32 +103,35 @@
   .gate h4{font-size:14px; font-weight:640; line-height:1.32; margin-bottom:7px}
   .gate p{font-size:12.4px; color:var(--ink2); line-height:1.45}
 
-  /* ---------- band 5: results ---------- */
-  .res{display:grid; grid-template-columns:1fr 1fr; gap:20px}
-  .ds{border:1px solid var(--ring); border-radius:12px; overflow:hidden; background:var(--surface)}
-  .ds .dh{padding:15px 20px; border-bottom:1px solid var(--ring); background:var(--band)}
-  .ds .dh b{font-size:17px; font-weight:680; display:block}
-  .ds .dh span{font-size:12.5px; color:var(--muted)}
-  .gr{display:flex; align-items:center; gap:12px; padding:11px 20px; border-bottom:1px solid var(--grid)}
-  .gr:last-of-type{border-bottom:0}
-  .gr .k{font-size:12.5px; font-weight:700; width:26px; color:var(--ink2)}
-  .gr .t{font-size:13px; flex:1; line-height:1.35}
-  .gr .t em{font-style:normal; color:var(--muted); display:block; font-size:11.5px;
-            font-variant-numeric:tabular-nums; margin-top:1px}
-  .pill{font-size:11px; font-weight:700; letter-spacing:.06em; padding:4px 10px;
-        border-radius:20px; white-space:nowrap}
-  .pill.p{background:#e7f7e7; color:#0a7d0a; border:1px solid #b9e6b9}
-  .pill.f{background:#fbeaea; color:#a82c2c; border:1px solid #f0c6c6}
-  .verdict{padding:14px 20px; background:#fbeaea; border-top:1px solid #f0c6c6;
-           font-size:13px; color:#8f2525; font-weight:600; line-height:1.42}
+  /* results grid */
+  .rt{width:100%; border-collapse:separate; border-spacing:0; background:var(--surface);
+      border:1px solid var(--ring); border-radius:12px; overflow:hidden}
+  .rt th{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+         font-weight:700; text-align:center; padding:13px 10px; background:var(--band);
+         border-bottom:1px solid var(--ring)}
+  .rt th.l{text-align:left; padding-left:22px}
+  .rt td{padding:15px 10px; text-align:center; border-bottom:1px solid var(--grid);
+         vertical-align:middle}
+  .rt tr:last-child td{border-bottom:0}
+  .rt td.l{text-align:left; padding-left:22px}
+  .rt td.l b{font-size:15.5px; font-weight:670; display:block}
+  .rt td.l span{font-size:12px; color:var(--muted)}
+  .mk{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.05em;
+      padding:5px 11px; border-radius:20px; min-width:56px}
+  .mk.p{background:#e7f7e7; color:#0a7d0a; border:1px solid #b9e6b9}
+  .mk.f{background:#fbeaea; color:#a82c2c; border:1px solid #f0c6c6}
+  .mk em{display:block; font-style:normal; font-size:9.5px; font-weight:600; opacity:.75;
+         letter-spacing:0; margin-top:1px}
+  .fin{font-size:12.5px; color:var(--ink2); font-weight:600}
+  .rowlead td{background:#fffdf5}
+
   .punch{margin-top:20px; border:2px solid var(--ink); border-radius:12px;
          padding:20px 24px; background:var(--surface); display:grid;
-         grid-template-columns:auto 1fr; gap:22px; align-items:center}
-  .punch .big{font-size:34px; font-weight:720; letter-spacing:-.022em; line-height:1.1}
+         grid-template-columns:auto 1fr; gap:24px; align-items:center}
+  .punch .big{font-size:33px; font-weight:720; letter-spacing:-.022em; line-height:1.08}
   .punch p{font-size:15px; color:var(--ink2); line-height:1.5}
   .punch p b{color:var(--ink); font-weight:640}
 
-  /* ---------- band 6 ---------- */
   .keep{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px}
   .kc{background:var(--surface); border:1px solid var(--ring); border-left:4px solid var(--s3);
       border-radius:9px; padding:15px 17px}
@@ -140,8 +141,6 @@
   footer{border-top:1px solid var(--rule); padding-top:16px; margin-top:8px;
          display:grid; grid-template-columns:1fr auto; gap:30px; align-items:start}
   footer p{font-size:12.2px; color:var(--muted); line-height:1.55}
-  footer code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace; font-size:11.8px;
-              background:var(--band); padding:1.5px 5px; border-radius:4px; color:var(--ink2)}
   .repro{background:var(--ink); color:#f2f1ec; border-radius:9px; padding:14px 18px;
          font-family:ui-monospace,"Cascadia Mono",Consolas,monospace; font-size:12px; line-height:1.85}
   .repro b{color:var(--s4); font-weight:400}
@@ -155,18 +154,19 @@
   <h1>WhoCounts</h1>
   <p class="thesis">Every care-gap outreach list starts with a definition, and nobody checks it.
      This measures how far the list moves when the definition moves — and then
-     <b>refuses to report accuracy when the underlying data cannot support the claim.</b></p>
+     <b>refuses to report accuracy when the underlying data cannot support the claim.</b>
+     Three public datasets. Not one of them passes.</p>
   <div class="meta">
-    <div><span>114,538</span>Medicare beneficiaries</div>
-    <div><span>857,563</span>claims flattened</div>
-    <div><span>5</span>defensible definitions</div>
+    <div><span>8,671</span>beneficiaries, ICD-10</div>
+    <div><span>23.7M</span>diagnosis rows flattened</div>
+    <div><span>3</span>public datasets checked</div>
     <div><span>4</span>data-fitness gates</div>
-    <div><span>21 / 21</span>pipeline tests green</div>
-    <div><span>$0.00</span>total cost, public data</div>
+    <div><span>35 / 35</span>pipeline tests green</div>
+    <div><span>$0.00</span>total cost, no API key</div>
   </div>
 </header>
 
-<!-- ============ 1. THE HEALTHCARE QUESTION ============ -->
+<!-- 1 -->
 <section>
   <div class="shead"><div class="snum">1</div><h2>The healthcare question</h2>
     <p>A real request a care-management team makes every quarter.</p></div>
@@ -187,103 +187,109 @@
   </div>
 </section>
 
-<!-- ============ 2. FIVE DEFINITIONS ============ -->
+<!-- 2 -->
 <section>
-  <div class="shead"><div class="snum">2</div><h2>Five defensible definitions, one population</h2>
-    <p>Same 114,538 people, same claims, same two-year window. Only the rule changes.</p></div>
-  <div class="card">
-    <div class="bars">
-      <div class="row">
-        <div class="rlab"><b>Any single claim</b><i>one code, once, anywhere</i></div>
-        <div class="track"><div class="fill" style="width:76.1%;background:var(--s2)"></div>
-          <div class="refline" style="left:95.4%"><div class="reftag">CMS’s own CCW flag: 47,709 →</div></div></div>
-        <div class="rval">38,050<i>33.2%</i></div>
-      </div>
-      <div class="row">
-        <div class="rlab"><b>CCW official</b><i>1 inpatient, or 2 Part B 1+ day apart</i></div>
-        <div class="track"><div class="fill" style="width:42.2%;background:var(--s1)"></div>
-          <div class="refline" style="left:95.4%"></div></div>
-        <div class="rval">21,118<i>18.4%</i></div>
-      </div>
-      <div class="row">
-        <div class="rlab"><b>CCW, narrowed code list</b><i>250.xx only — no complications</i></div>
-        <div class="track"><div class="fill" style="width:41.1%;background:var(--s5)"></div>
-          <div class="refline" style="left:95.4%"></div></div>
-        <div class="rval">20,530<i>17.9%</i></div>
-      </div>
-      <div class="row">
-        <div class="rlab"><b>Outpatient only</b><i>when the inpatient feed is missing</i></div>
-        <div class="track"><div class="fill" style="width:25.3%;background:var(--s3)"></div>
-          <div class="refline" style="left:95.4%"></div></div>
-        <div class="rval">12,661<i>11.1%</i></div>
-      </div>
-      <div class="row">
-        <div class="rlab"><b>Inpatient only</b><i>a hospital feed on its own</i></div>
-        <div class="track"><div class="fill" style="width:22.5%;background:var(--s4)"></div>
-          <div class="refline" style="left:95.4%"></div></div>
-        <div class="rval">11,264<i>9.8%</i></div>
-      </div>
-      <div class="row">
-        <div class="rlab" style="color:var(--muted)"><i>bars scaled to 50,000 · CMS flag shown for reference</i></div>
-        <div class="track" style="height:0;background:none"></div>
-        <div class="rval"></div>
+  <div class="shead"><div class="snum">2</div><h2>The same five definitions, two datasets, opposite lessons</h2>
+    <p>Identical rules, identical code sets, identical two-year window. Only the dataset changes.</p></div>
+  <div class="defs">
+
+    <div class="panel lead">
+      <div class="ph"><span class="badge">current data</span>
+        <b>CMS Synthetic RIF · ICD-10 · 2015–2023</b>
+        <span>8,671 beneficiaries · what you would reach for today</span></div>
+      <div class="pb">
+        <div class="bars">
+          <div class="row"><div class="rlab">Any single claim<i>one code, anywhere</i></div>
+            <div class="track"><div class="fill" style="width:81.0%;background:var(--s2)"></div></div>
+            <div class="rval">3,239<i>37.4%</i></div></div>
+          <div class="row"><div class="rlab">CCW official<i>1 IP or 2 Part B</i></div>
+            <div class="track"><div class="fill" style="width:79.5%;background:var(--s1)"></div></div>
+            <div class="rval">3,178<i>36.7%</i></div></div>
+          <div class="row"><div class="rlab">Narrowed code list<i>E11 only</i></div>
+            <div class="track"><div class="fill" style="width:79.5%;background:var(--s5)"></div></div>
+            <div class="rval">3,178<i>36.7%</i></div></div>
+          <div class="row"><div class="rlab">Outpatient only<i>2+ Part B</i></div>
+            <div class="track"><div class="fill" style="width:79.4%;background:var(--s3)"></div></div>
+            <div class="rval">3,174<i>36.6%</i></div></div>
+          <div class="row"><div class="rlab">Inpatient only<i>hospital feed alone</i></div>
+            <div class="track"><div class="fill" style="width:32.7%;background:var(--s4)"></div></div>
+            <div class="rval">1,308<i>15.1%</i></div></div>
+        </div>
+        <div class="verdictline bad"><b>The top four collapse onto each other.</b>
+          Any-single-claim and two-outpatient differ by <b>65 people</b> (98% overlap), and
+          narrowing the code list changes <b>nothing at all</b> — literally zero.
+          This dataset teaches that the definition doesn’t matter.</div>
       </div>
     </div>
-    <div class="swing">
-      <div class="sw hi"><b>26,786 people</b>
-        <span>change status between the widest and narrowest rule — 23% of the whole population.
-              Every one of them is a phone call made or not made.</span></div>
-      <div class="sw"><b>588 people</b>
-        <span>change status when only the <i>code list</i> narrows and the rule stays fixed.
-              Analysts argue about code lists. The rule moves 45× more people.</span></div>
+
+    <div class="panel">
+      <div class="ph"><b>CMS DE-SynPUF · ICD-9 · 2008–2010</b>
+        <span>114,538 beneficiaries · the only one shipping a reference standard</span></div>
+      <div class="pb">
+        <div class="bars">
+          <div class="row"><div class="rlab">Any single claim<i>one code, anywhere</i></div>
+            <div class="track"><div class="fill" style="width:76.1%;background:var(--s2)"></div></div>
+            <div class="rval">38,050<i>33.2%</i></div></div>
+          <div class="row"><div class="rlab">CCW official<i>1 IP or 2 Part B</i></div>
+            <div class="track"><div class="fill" style="width:42.2%;background:var(--s1)"></div></div>
+            <div class="rval">21,118<i>18.4%</i></div></div>
+          <div class="row"><div class="rlab">Narrowed code list<i>250.xx only</i></div>
+            <div class="track"><div class="fill" style="width:41.1%;background:var(--s5)"></div></div>
+            <div class="rval">20,530<i>17.9%</i></div></div>
+          <div class="row"><div class="rlab">Outpatient only<i>2+ Part B</i></div>
+            <div class="track"><div class="fill" style="width:25.3%;background:var(--s3)"></div></div>
+            <div class="rval">12,661<i>11.1%</i></div></div>
+          <div class="row"><div class="rlab">Inpatient only<i>hospital feed alone</i></div>
+            <div class="track"><div class="fill" style="width:22.5%;background:var(--s4)"></div></div>
+            <div class="rval">11,264<i>9.8%</i></div></div>
+        </div>
+        <div class="verdictline good"><b>26,786 people</b> — 23% of the population — change status
+          between the widest and narrowest rule. Narrowing the code list alone moves 588.
+          <b>The rule matters 45× more than the code list</b>, and it is the thing nobody reviews.</div>
+      </div>
     </div>
+
   </div>
 </section>
 
-<!-- ============ 3. PIPELINE ============ -->
+<!-- 3 -->
 <section>
   <div class="shead"><div class="snum">3</div><h2>How it is built, and why each piece is there</h2>
     <p>Everything below is free and runs on a laptop. No cloud account, no API key, no licence.</p></div>
   <div class="flow">
     <div class="step">
-      <div class="tag">Source</div>
-      <h3>Public claims</h3>
-      <div class="tool">CMS DE-SynPUF</div>
-      <p>Synthetic 5% Medicare sample: beneficiary summary plus inpatient and outpatient claims, 2008–09.</p>
-      <div class="why"><b>Why:</b> real Medicare file structure, free, no data-use agreement, and anyone can re-download the identical file.</div>
+      <div class="tag">Source</div><h3>Public claims</h3>
+      <div class="tool">3 CMS / MITRE datasets</div>
+      <p>Current ICD-10 synthetic Medicare release, the older ICD-9 DE-SynPUF, and Synthea’s native export.</p>
+      <div class="why"><b>Why three:</b> a gate that only ever sees one dataset is a rule with no evidence behind it.</div>
     </div>
     <div class="step">
-      <div class="tag">Bronze</div>
-      <h3>Land it untouched</h3>
+      <div class="tag">Bronze</div><h3>Land it untouched</h3>
       <div class="tool">DuckDB · dbt views</div>
-      <p>CSVs read as-is. No casting, no renaming, no opinions.</p>
+      <p>Files read as published — pipe-delimited RIF, DD-MON-YYYY dates, no casting or renaming.</p>
       <div class="why"><b>Why:</b> if a number disagrees with CMS, the bug has to be downstream. Bronze is the alibi.</div>
     </div>
     <div class="step">
-      <div class="tag">Silver</div>
-      <h3>Flatten &amp; type</h3>
+      <div class="tag">Silver</div><h3>Flatten &amp; type</h3>
       <div class="tool">dbt models + tests</div>
-      <p>11 diagnosis columns per claim unpivoted to rows; CMS 1/2 flags decoded to booleans.</p>
-      <div class="why"><b>Why:</b> “diagnosis in any position” is only true if all 11 survive. Reading position 1 shrinks the cohort silently.</div>
+      <p>Up to 25 diagnosis columns per claim unpivoted to rows, across inpatient, outpatient and carrier feeds.</p>
+      <div class="why"><b>Why:</b> “diagnosis in any position” is only true if every position survives. Reading position 1 shrinks the cohort silently.</div>
     </div>
     <div class="step">
-      <div class="tag">Gold</div>
-      <h3>One row per member</h3>
-      <div class="tool">dbt table</div>
-      <p>Every signal a phenotype needs, counted once: inpatient days, Part B days, recurrence.</p>
+      <div class="tag">Gold</div><h3>One row per member</h3>
+      <div class="tool">dbt tables</div>
+      <p>Every signal a phenotype needs, counted once: inpatient days, Part B days, code recurrence.</p>
       <div class="why"><b>Why:</b> definitions then differ only in the rule — so a gap between two cohorts is the rule, never the plumbing.</div>
     </div>
     <div class="arrow">→</div>
     <div class="step gate">
-      <div class="tag">The new part</div>
-      <h3>Fitness gates</h3>
+      <div class="tag">The new part</div><h3>Fitness gates</h3>
       <div class="tool">4 checks · 2 computed, 2 declared</div>
       <p>Asks whether this dataset can support a validity claim at all, before any metric is produced.</p>
       <div class="why"><b>Why:</b> scoring is routine; knowing when the score is meaningless is not. This is the contribution.</div>
     </div>
     <div class="step out">
-      <div class="tag">Output</div>
-      <h3>Gated result</h3>
+      <div class="tag">Output</div><h3>Gated result</h3>
       <div class="tool">HTML glass box</div>
       <p>Accuracy printed only if all four gates pass. Otherwise suppressed, with the reason and the citation.</p>
       <div class="why"><b>Why:</b> a number you can’t defend does more damage than no number. Same rule as the rest of the series.</div>
@@ -291,20 +297,20 @@
   </div>
 </section>
 
-<!-- ============ 4. THE GATES ============ -->
+<!-- 4 -->
 <section>
   <div class="shead"><div class="snum">4</div><h2>The four gates</h2>
     <p>Two are measured from the data. Two can only be read off the publisher’s documentation.</p></div>
   <div class="gates">
     <div class="gate">
       <div class="gid"><b>G1</b><span class="chip calc">computed</span></div>
-      <h4>The same diagnosis code is re-asserted on separate dates</h4>
-      <p>Every common phenotype needs two or more claims. If a chronic condition is recorded once and never restated, those rules find nobody — and it looks like a bad rule instead of absent data.</p>
+      <h4>The same diagnosis code recurs at a plausible rate</h4>
+      <p>Two-sided, and this is the part I got wrong first. Zero recurrence makes an N-claims rule untestable. Near-total recurrence breaks it from the other end — every definition collapses onto the same cohort and the data teaches that the choice doesn’t matter.</p>
     </div>
     <div class="gate">
       <div class="gid"><b>G2</b><span class="chip calc">computed</span></div>
       <h4>Reference standard and signal actually disagree</h4>
-      <p>Measuring how wrong a definition is needs the data to contain wrongness. With zero false positives anywhere, precision is 100% by construction and tells you nothing.</p>
+      <p>Measuring how wrong a definition is needs the data to contain wrongness. Zero false positives means precision is 100% by construction. And if no reference ships at all, sensitivity isn’t uncertain — it’s undefined.</p>
     </div>
     <div class="gate">
       <div class="gid"><b>G3</b><span class="chip decl">declared</span></div>
@@ -319,59 +325,74 @@
   </div>
 </section>
 
-<!-- ============ 5. RESULTS ============ -->
+<!-- 5 -->
 <section>
   <div class="shead"><div class="snum">5</div><h2>What happened when I ran the gates</h2>
-    <p>The two datasets most used for this work, checked against the same four questions.</p></div>
-  <div class="res">
-    <div class="ds">
-      <div class="dh"><b>Synthea</b><span>MITRE synthetic patient records · 108 patients, 15 with diabetes</span></div>
-      <div class="gr"><div class="k">G1</div><div class="t">Same code re-asserted<em>0.0% — 0 of 15. Not one diagnosis restated, ever.</em></div><span class="pill f">FAIL</span></div>
-      <div class="gr"><div class="k">G2</div><div class="t">Signal disagrees<em>0 false positives across every rule tested</em></div><span class="pill f">FAIL</span></div>
-      <div class="gr"><div class="k">G3</div><div class="t">Relationships preserved<em>generated forward from disease modules, intact</em></div><span class="pill p">PASS</span></div>
-      <div class="gr"><div class="k">G4</div><div class="t">Independent reference<em>condition emitted by the generator, not inferred</em></div><span class="pill p">PASS</span></div>
-      <div class="verdict">Validity suppressed — the data contains no misclassification to measure.</div>
-    </div>
-    <div class="ds">
-      <div class="dh"><b>CMS DE-SynPUF</b><span>Synthetic 5% Medicare sample · 114,538 beneficiaries</span></div>
-      <div class="gr"><div class="k">G1</div><div class="t">Same code re-asserted<em>27.7% — 13,192 of 47,709</em></div><span class="pill p">PASS</span></div>
-      <div class="gr"><div class="k">G2</div><div class="t">Signal disagrees<em>2,738 false positives · 29,329 false negatives</em></div><span class="pill p">PASS</span></div>
-      <div class="gr"><div class="k">G3</div><div class="t">Relationships preserved<em>CMS: co-variation “altered on purpose”</em></div><span class="pill f">FAIL</span></div>
-      <div class="gr"><div class="k">G4</div><div class="t">Independent reference<em>CCW flag is itself a claims algorithm</em></div><span class="pill f">FAIL</span></div>
-      <div class="verdict">Validity suppressed — measuring the synthesis process, not clinical reality.</div>
-    </div>
-  </div>
+    <p>The three public datasets this work is normally built on, checked against the same four questions.</p></div>
+  <table class="rt">
+    <thead><tr><th class="l">dataset</th><th>G1 · recurrence</th><th>G2 · disagreement</th>
+      <th>G3 · covariation</th><th>G4 · independence</th><th>can report accuracy?</th></tr></thead>
+    <tbody>
+      <tr class="rowlead">
+        <td class="l"><b>CMS Synthetic RIF</b><span>ICD-10 · 2015–2023 · current</span></td>
+        <td><span class="mk f">FAIL<em>99.6% — saturated</em></span></td>
+        <td><span class="mk f">FAIL<em>no reference in file</em></span></td>
+        <td><span class="mk f">FAIL<em>“limited inferential value”</em></span></td>
+        <td><span class="mk f">FAIL<em>no reference exists</em></span></td>
+        <td class="fin">No — all four gates failed</td>
+      </tr>
+      <tr>
+        <td class="l"><b>CMS DE-SynPUF</b><span>ICD-9 · 2008–2010</span></td>
+        <td><span class="mk p">PASS<em>27.7%</em></span></td>
+        <td><span class="mk p">PASS<em>2,738 FP · 29,329 FN</em></span></td>
+        <td><span class="mk f">FAIL<em>“altered on purpose”</em></span></td>
+        <td><span class="mk f">FAIL<em>CCW flag is a claims rule</em></span></td>
+        <td class="fin">No — G3 and G4 failed</td>
+      </tr>
+      <tr>
+        <td class="l"><b>Synthea</b><span>SNOMED · native CSV export</span></td>
+        <td><span class="mk f">FAIL<em>0.0% — 0 of 15</em></span></td>
+        <td><span class="mk f">FAIL<em>zero false positives</em></span></td>
+        <td><span class="mk p">PASS<em>generated forward</em></span></td>
+        <td><span class="mk p">PASS<em>module-emitted truth</em></span></td>
+        <td class="fin">No — G1 and G2 failed</td>
+      </tr>
+    </tbody>
+  </table>
   <div class="punch">
-    <div class="big">Opposite<br>failures.</div>
-    <p>Each dataset has exactly what the other lacks, and <b>neither passes all four gates</b>.
-       Synthea has honest provenance and no noise to measure. DE-SynPUF has abundant noise
-       and a publisher who states plainly that the relationships producing it were altered for
-       disclosure control — on page 16 of a manual almost nobody opens.
-       <b>Neither one can validate a computable phenotype, and both are routinely used as if they could.</b></p>
+    <div class="big">The newest<br>one is the<br>worst one.</div>
+    <p>Each dataset has what another lacks, and <b>not one passes all four gates</b>. The 2015–2023 ICD-10
+       release — the file anyone starting this work today would download — <b>fails all four</b>, and fails
+       them invisibly: it looks the most modern and the most complete, it has carrier claims the older file
+       lacks, and it produces five cohorts that agree with each other. That agreement is the artifact.
+       CMS states in its own guide that the synthetic data “will typically only use one code for diabetes
+       while the real data might have dozens,” which is exactly why narrowing the code list here moves nobody.</p>
   </div>
 </section>
 
-<!-- ============ 6. WHAT SURVIVES ============ -->
+<!-- 6 -->
 <section>
   <div class="shead"><div class="snum">6</div><h2>What you can still say honestly</h2>
     <p>Suppressing accuracy does not leave you with nothing — counting rows in a file stays true.</p></div>
   <div class="keep">
-    <div class="kc"><b>3.38×</b><span>between the widest and narrowest defensible definition. A fact about the file, not an inference about medicine.</span></div>
-    <div class="kc"><b>26,786</b><span>people whose status flips between those two rules. Name them, sample them, and have a clinician read twenty charts.</span></div>
-    <div class="kc"><b>13% – 97%</b><span>overlap across the ten definition pairs. Which two definitions you happened to compare decides whether they look identical.</span></div>
+    <div class="kc"><b>2.48× / 3.38×</b><span>spread between widest and narrowest definition on the current and older file. A fact about the data, not an inference about medicine.</span></div>
+    <div class="kc"><b>26,786</b><span>people whose status flips between two defensible rules on DE-SynPUF. Name them, sample them, have a clinician read twenty charts.</span></div>
+    <div class="kc"><b>0 of 3</b><span>public datasets that can support a published sensitivity figure. If you need one, you need chart review — there is no free substitute.</span></div>
   </div>
 </section>
 
 <footer>
-  <p><b>Data:</b> CMS 2008–2010 Data Entrepreneurs’ Synthetic Public Use File (DE-SynPUF), Sample 1 — public domain, no DUA ·
-     Synthea sample records, MITRE, Apache 2.0. <b>Definitions:</b> CMS Chronic Conditions Data Warehouse chronic-condition algorithms.
-     <b>Stack:</b> DuckDB + dbt-core + Python, all open source. Every figure on this page comes from the committed run.<br>
+  <p><b>Data:</b> CMS Synthetic Medicare Enrollment, FFS Claims and Part D Events, 2015–2023 (ICD-10) ·
+     CMS 2008–2010 DE-SynPUF Sample 1 (ICD-9) · Synthea sample records, MITRE, Apache 2.0.
+     All public, free, no data use agreement. <b>Definitions:</b> CMS Chronic Conditions Data Warehouse
+     chronic-condition algorithms. <b>Stack:</b> DuckDB + dbt-core + Python, all open source.
+     Every figure on this page comes from the committed run.<br>
      <b>Not a validity study.</b> No number here estimates how well a phenotype performs on real patients — that is the finding, not a caveat.
      Synthetic data throughout; no patient information of any kind. Personal project, not affiliated with or representing any employer.</p>
   <div class="repro">
     <b># reproduce end to end</b><br>
     git clone …/whocounts &amp;&amp; cd whocounts<br>
-    pip install duckdb dbt-duckdb<br>
+    pip install -r requirements.txt<br>
     python scripts/fetch_data.py<br>
     cd dbt &amp;&amp; dbt build<br>
     python evals/run_all.py

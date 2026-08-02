@@ -1,6 +1,7 @@
 # Public data is downloaded, never committed — it belongs to CMS and MITRE and
 # anyone can fetch the identical files with scripts/fetch_data.py.
 data/raw/
+data/rif/
 data/*.duckdb
 data/*.pdf
 data/dug.txt

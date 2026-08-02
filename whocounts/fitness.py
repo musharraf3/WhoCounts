@@ -92,29 +92,67 @@ class FitnessReport:
 # --------------------------------------------------------------------------
 
 def gate_recurrence(n_condition_positive: int, n_with_reasserted_code: int,
-                    min_share: float = 0.10) -> GateResult:
-    """Is the SAME code re-asserted on separate dates?
+                    min_share: float = 0.10, max_share: float = 0.90) -> GateResult:
+    """Is the SAME code re-asserted on separate dates, at a plausible rate?
 
     Measured on the identical code rather than on the code set, deliberately.
     A set-level count is flattered by complications that onset at different
     times: three different diabetes codes on three dates looks like recurrence
     while no diagnosis was ever restated. Re-assertion of one code is what a
     claims rule actually relies on, so that is what gets measured.
+
+    The check is two-sided, which is the part I got wrong first. Zero
+    recurrence makes an N-claims rule untestable. But near-total recurrence
+    breaks it just as thoroughly from the other end: if every diagnosed person
+    carries the code on dozens of claims, then "1 inpatient or 2 Part B" and
+    "any single claim" select the same people, every definition agrees, and the
+    data teaches that definition choice does not matter. On real claims it
+    matters a great deal. A dataset that saturates is more dangerous than one
+    that is empty, because the empty one at least looks broken.
     """
     share = (n_with_reasserted_code / n_condition_positive
              if n_condition_positive else 0.0)
-    ok = share >= min_share
+    if share < min_share:
+        verdict, note = Verdict.FAIL, "below floor — N-claims rules identify nobody"
+    elif share > max_share:
+        verdict, note = Verdict.FAIL, ("above ceiling — saturated; every definition "
+                                       "collapses onto the same cohort")
+    else:
+        verdict, note = Verdict.PASS, "inside the plausible band"
     return GateResult(
         gate="G1",
-        title="The same diagnosis code is re-asserted on separate dates",
-        verdict=Verdict.PASS if ok else Verdict.FAIL,
+        title="The same diagnosis code recurs at a plausible rate",
+        verdict=verdict,
         measured=f"{share * 100:.1f}% of condition-positive people carry the same "
                  f"code on 2+ distinct dates ({n_with_reasserted_code:,} of "
-                 f"{n_condition_positive:,}); threshold {min_share * 100:.0f}%",
+                 f"{n_condition_positive:,}); band "
+                 f"{min_share * 100:.0f}–{max_share * 100:.0f}% — {note}",
         why_it_matters=("The most widely used claims phenotypes require two or "
                         "more claims. If the data records a chronic diagnosis "
-                        "only once, those rules identify nobody, and the output "
-                        "looks like a broken rule rather than absent data."),
+                        "only once, those rules identify nobody and the output "
+                        "looks like a broken rule rather than absent data. If it "
+                        "stamps the code on nearly every claim, the rules stop "
+                        "discriminating and the data quietly teaches that the "
+                        "choice of definition is irrelevant."),
+    )
+
+
+def gate_no_reference(reason: str) -> GateResult:
+    """G2 when the file ships no reference standard at all.
+
+    Not a degraded measurement — an absent one. Sensitivity is undefined, not
+    unreliable, and no amount of care in the analysis recovers it.
+    """
+    return GateResult(
+        gate="G2",
+        title="Reference standard and signal actually disagree",
+        verdict=Verdict.FAIL,
+        measured="no reference standard ships with this dataset",
+        why_it_matters=("Sensitivity and PPV are statements about agreement with "
+                        "some standard. With no standard in the file there is "
+                        "nothing to agree or disagree with, so these quantities "
+                        "are undefined rather than merely uncertain."),
+        evidence=reason,
     )
 
 

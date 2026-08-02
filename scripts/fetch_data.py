@@ -16,10 +16,27 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
+RIF = ROOT / "data" / "rif"
 
 CMS = ("https://www.cms.gov/Research-Statistics-Data-and-Systems/"
        "Downloadable-Public-Use-Files/SynPUFs/Downloads")
+DCMS = "https://data.cms.gov/sites/default/files/2023-04"
+
+# The current ICD-10 release, 2015-2023. These are content-addressed paths, so
+# they change if CMS republishes; the collection page is linked in the error
+# path below. About 840 MB unpacked, mostly carrier claims.
+RIF_DOWNLOADS = [
+    (f"{DCMS}/831cfb41-3a7a-4ce0-b02f-04d27df56b31/beneficiary_2022.csv",
+     "beneficiary_2022.csv"),
+    (f"{DCMS}/67157de9-d962-4af0-bf0e-3578b3afec58/inpatient.csv",
+     "inpatient.csv"),
+    (f"{DCMS}/c3d8a962-c6b8-4a59-adb5-f0495cc81fda/Outpatient.zip",
+     "outpatient.csv"),
+    (f"{DCMS}/b6fe03a8-82e2-49b7-a9fe-9eb68c8ac4d0/Carrier.zip",
+     "carrier.csv"),
+]
 
 DOWNLOADS = [
     # The 2009 summary carries the CCW flags covering the 2008-09 reference
@@ -38,8 +55,8 @@ DOWNLOADS = [
 FALLBACKS: dict[str, str] = {}
 
 
-def fetch(url: str, sentinel: str) -> bool:
-    if (RAW / sentinel).exists():
+def fetch(url: str, sentinel: str, dest: Path) -> bool:
+    if (dest / sentinel).exists():
         print(f"  have    {sentinel}")
         return True
     for candidate in (url, FALLBACKS.get(url)):
@@ -47,10 +64,13 @@ def fetch(url: str, sentinel: str) -> bool:
             continue
         try:
             print(f"  get     {candidate.rsplit('/', 1)[-1]} …", end="", flush=True)
-            with urllib.request.urlopen(candidate, timeout=180) as resp:
+            with urllib.request.urlopen(candidate, timeout=600) as resp:
                 blob = resp.read()
-            with zipfile.ZipFile(io.BytesIO(blob)) as z:
-                z.extractall(RAW)
+            if candidate.lower().endswith(".zip"):
+                with zipfile.ZipFile(io.BytesIO(blob)) as z:
+                    z.extractall(dest)
+            else:
+                (dest / sentinel).write_bytes(blob)
             print(f" ok ({len(blob) / 1e6:.0f} MB)")
             return True
         except Exception as exc:  # noqa: BLE001 — report and try the fallback
@@ -59,12 +79,22 @@ def fetch(url: str, sentinel: str) -> bool:
 
 
 def main() -> int:
+    missing: list[str] = []
+
+    RIF.mkdir(parents=True, exist_ok=True)
+    print(f"current ICD-10 release (2015–2023) -> {RIF}")
+    missing += [s for url, s in RIF_DOWNLOADS if not fetch(url, s, RIF)]
+
     RAW.mkdir(parents=True, exist_ok=True)
-    print(f"downloading public data into {RAW}")
-    missing = [s for url, s in DOWNLOADS if not fetch(url, s)]
+    print(f"\nhistorical comparators -> {RAW}")
+    missing += [s for url, s in DOWNLOADS if not fetch(url, s, RAW)]
+
     if missing:
         print("\ncould not fetch:", ", ".join(missing))
-        print("CMS occasionally renames these files. The download pages are:")
+        print("These are content-addressed paths and CMS does republish them.")
+        print("Current file lists live at:")
+        print("  https://data.cms.gov/collection/synthetic-medicare-enrollment-"
+              "fee-for-service-claims-and-prescription-drug-event")
         print("  https://www.cms.gov/data-research/statistics-trends-and-reports/"
               "medicare-claims-synthetic-public-use-files")
         print("  https://synthetichealth.github.io/synthea-sample-data/")

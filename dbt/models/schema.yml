@@ -44,6 +44,47 @@ models:
           - accepted_values:
               values: ["inpatient", "outpatient"]
 
+  - name: sv_rif_beneficiary
+    description: >
+      2022 enrollment segment from the modern ICD-10 release. Carries no
+      chronic-condition flag, because CMS shipped the MBSF Base segment only.
+    columns:
+      - name: bene_id
+        tests: [unique, not_null]
+      - name: hmo_months
+        tests:
+          - dbt_utils_accepted_range:
+              min_value: 0
+              max_value: 12
+
+  - name: sv_rif_claim_diagnosis
+    description: One row per claim per diagnosis position, ICD-10, 2015–2023.
+    columns:
+      - name: bene_id
+        tests: [not_null]
+      - name: claim_date
+        tests: [not_null]
+      - name: dx_code
+        tests: [not_null]
+      - name: part
+        tests:
+          - accepted_values:
+              values: ["A", "B"]
+      - name: source
+        tests:
+          - accepted_values:
+              values: ["inpatient", "outpatient", "carrier"]
+
+  - name: gd_rif_diabetes_signals
+    description: >
+      Per-beneficiary signals from the modern file. Same shape as
+      gd_diabetes_signals minus the reference column, which does not exist here.
+    columns:
+      - name: bene_id
+        tests: [unique, not_null]
+      - name: any_dx_days
+        tests: [not_null]
+
   - name: gd_diabetes_signals
     description: >
       One row per beneficiary carrying every signal the phenotypes consume.

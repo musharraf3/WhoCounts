@@ -147,6 +147,59 @@ def measure_gates(con: duckdb.DuckDBPyConnection, counts: dict[str, dict],
     )
 
 
+def recurrence_share(con: duckdb.DuckDBPyConnection, dx_table: str,
+                     denom_sql: str) -> tuple[int, int]:
+    """(condition-positive, of whom same code on 2+ dates) — the G1 numerator."""
+    positive = con.execute(denom_sql).fetchone()[0]
+    recurring = con.execute(f"""
+        WITH per_code AS (
+            SELECT bene_id, dx_code, count(DISTINCT claim_date) AS n_dates
+            FROM {dx_table} WHERE is_diabetes_ccw
+            GROUP BY bene_id, dx_code
+        )
+        SELECT count(DISTINCT bene_id) FROM per_code WHERE n_dates >= 2
+    """).fetchone()[0]
+    return positive, recurring
+
+
+def assess_without_reference(con: duckdb.DuckDBPyConnection,
+                             manifest: datasets.DatasetManifest,
+                             table: str,
+                             dx_table: str) -> Assessment:
+    """For a dataset that ships no reference standard.
+
+    Nothing here is a degraded version of the scored path. Sensitivity is not
+    computed with wide error bars; it is not computed at all, because the
+    quantity is undefined. Cohort sizes and pairwise divergence still hold.
+    """
+    population = con.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+    positive, recurring = recurrence_share(
+        con, dx_table, f"SELECT count(*) FROM {table} WHERE any_dx_days >= 1")
+
+    report = FitnessReport(dataset=manifest.name, gates=[
+        fitness.gate_recurrence(positive, recurring),
+        fitness.gate_no_reference(manifest.reference_evidence),
+        fitness.gate_covariation(manifest.covariation_preserved,
+                                 manifest.covariation_evidence),
+        fitness.gate_independence(manifest.reference_independent,
+                                  manifest.reference_evidence),
+    ])
+    reason = report.verdict_line()
+
+    result = Assessment(dataset_key=manifest.key, dataset_name=manifest.name,
+                        fitness=report, population=population,
+                        reference_positive=0)
+    for pid, rule in _RULES.items():
+        p = phenotypes.BY_ID[pid]
+        n = con.execute(f"SELECT count(*) FROM {table} WHERE {rule}").fetchone()[0]
+        result.cohorts.append(CohortResult(
+            phenotype=p.id, version=p.version, label=p.label,
+            n_selected=n, n_population=population,
+            share_of_population=n / population if population else 0.0,
+            overlap_with_reference=0, suppressed_reason=reason))
+    return result
+
+
 def assess(con: duckdb.DuckDBPyConnection, manifest: datasets.DatasetManifest,
            table: str = "main_gold.gd_diabetes_signals") -> Assessment:
     counts = run_phenotypes(con, table)
