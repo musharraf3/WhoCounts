@@ -42,16 +42,18 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid #c3c2b7;font-size:1
 whether the data can support that score at all. Three public datasets, most recent
 first. Every figure comes from the committed run.</p>
 
-<div class="card"><table><thead><tr><th>dataset</th><th>G1</th><th>G2</th>
-<th>G3</th><th>G4</th><th>validity</th></tr></thead>
-<tbody><tr><td class="l"><b>rif</b><br><span style="font-size:12px;color:#52514e">ICD-10 · 2015–2023 · what you would reach for today</span></td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td class="l">suppressed</td></tr><tr><td class="l"><b>desynpuf</b><br><span style="font-size:12px;color:#52514e">ICD-9 · 2008–2010 · the one that ships a reference standard</span></td><td>PASS</td><td>PASS</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td class="l">suppressed</td></tr><tr><td class="l"><b>synthea</b><br><span style="font-size:12px;color:#52514e">SNOMED · native CSV export · where this project started</span></td><td>FAIL</td><td>FAIL</td><td>PASS</td><td>PASS</td><td>FAIL</td><td class="l">suppressed</td></tr></tbody></table>
-<p class="note"><b>Not one of the three passes all four gates</b>, and the most
-recent one fails all four.</p></div>
+<div class="card"><table><thead><tr><th>subject</th><th>G1</th><th>G2</th>
+<th>G3</th><th>G4</th><th>G5</th><th>validity</th></tr></thead>
+<tbody><tr><td class="l"><b>rif</b><br><span style="font-size:12px;color:#52514e">PRESENT · ICD-10 · measured over FY2022 · what you would build on today</span></td><td>PASS</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>PASS</td><td class="l">suppressed</td></tr><tr><td class="l"><b>rif_misused</b><br><span style="font-size:12px;color:#52514e">THE SAME FILE, MEASURED WRONG · window set to the whole 2015–2023 extract instead of one fiscal year</span></td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td class="l">suppressed</td></tr><tr><td class="l"><b>desynpuf</b><br><span style="font-size:12px;color:#52514e">PREVIOUS · ICD-9 · 2008–2009 · the file most published work still uses</span></td><td>PASS</td><td>PASS</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td class="l">suppressed</td></tr><tr><td class="l"><b>control</b><br><span style="font-size:12px;color:#52514e">CONTROL · a properly constituted extract · must pass all five</span></td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td class="l">reportable</td></tr></tbody></table>
+<p class="note"><b>Every gate both fires and passes somewhere</b>, and the control
+passes all five. A checker that failed everything would be indistinguishable from
+a broken one, so the failures below are properties of the data rather than of this
+code.</p></div>
 
-<h2>1 · CMS Synthetic Medicare Enrollment, FFS Claims and Part D Events (RIF), 2015–2023</h2><p class="note" style="margin:-6px 0 12px">ICD-10 · 2015–2023 · what you would reach for today</p><div class="verdict bad">Validity metrics suppressed. Failed gates: G1, G2, G3, G4, G5. Descriptive counts remain valid.</div><div class="card"><div class="gate"><div class="k">G1</div>
-          <div><h3>The same diagnosis code recurs at a plausible rate</h3><div class="m">99.6% of condition-positive people carry the same code on 2+ distinct dates (3,225 of 3,239); band 10–90% — above ceiling — saturated; every definition collapses onto the same cohort</div>
+<h2>1 · CMS Synthetic Medicare Enrollment, FFS Claims and Part D Events (RIF), 2015–2023</h2><p class="note" style="margin:-6px 0 12px">PRESENT · ICD-10 · measured over FY2022 · what you would build on today</p><div class="verdict bad">Validity metrics suppressed. Failed gates: G2, G3, G4. Descriptive counts remain valid.</div><div class="card"><div class="gate"><div class="k">G1</div>
+          <div><h3>The same diagnosis code recurs at a plausible rate</h3><div class="m">83.0% of condition-positive people carry the same code on 2+ distinct dates (2,587 of 3,117); band 10–90% — inside the plausible band</div>
           <div class="w">The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.</div></div>
-          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G2</div>
+          <div class="pill p">PASS</div></div><div class="gate"><div class="k">G2</div>
           <div><h3>Reference standard and signal actually disagree</h3><div class="m">no reference standard ships with this dataset</div>
           <div class="w">Sensitivity and PPV are statements about agreement with some standard. With no standard in the file there is nothing to agree or disagree with, so these quantities are undefined rather than merely uncertain.</div><blockquote>The beneficiary file carries 185 columns of enrollment, entitlement, plan and dual-status detail and not one chronic-condition indicator. The MBSF Chronic Conditions segment, which is where CCW flags live, is not part of this release. There is no standard in the file to score a phenotype against.</blockquote></div>
           <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G3</div>
@@ -61,49 +63,54 @@ recent one fails all four.</p></div>
           <div><h3>Reference standard is independent of the signals being scored</h3><div class="m">reference is itself computed from the same claims</div>
           <div class="w">Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.</div><blockquote>The beneficiary file carries 185 columns of enrollment, entitlement, plan and dual-status detail and not one chronic-condition indicator. The MBSF Chronic Conditions segment, which is where CCW flags live, is not part of this release. There is no standard in the file to score a phenotype against.</blockquote></div>
           <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G5</div>
-          <div><h3>Code set is pinned to an ICD-10-CM vintage</h3><div class="m">code set is an unpinned prefix pattern — membership changes every 1 October without an edit</div>
-          <div class="w">A prefix pattern has no vintage. When CMS publishes, the cohort changes and no code review catches it, because no code changed.</div><blockquote>prefix drift FY2025 → FY2026: +E11A (Type 2 diabetes mellitus without complications in remission)</blockquote></div>
-          <div class="pill f">FAIL</div></div></div><div class="card">
+          <div><h3>Code set is pinned to an ICD-10-CM vintage</h3><div class="m">pinned to FY2022 (1 Oct 2021 – 30 Sep 2022); data spans 2021-10-01 to 2022-09-30 (FY2022)</div>
+          <div class="w">A code set pinned outside the period it is applied to either omits codes that occur in the data or includes codes that cannot. Both shift the cohort quietly.</div><blockquote>the same prefix pattern drifts FY2025 → FY2026: +E11A (Type 2 diabetes mellitus without complications in remission)</blockquote></div>
+          <div class="pill p">PASS</div></div></div><div class="card">
         <table><thead><tr><th>definition</th><th>selected</th><th>share</th>
         <th>TP</th><th>FP</th><th>FN</th><th>sensitivity</th><th>PPV</th></tr></thead>
-        <tbody><tr><td class="l"><b>ccw_official</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">CCW official — 1 inpatient/SNF/HH claim, or 2 Part B claims 1+ day apart</span></td>
-          <td>3,178</td><td>36.7%</td>
-          <td>0</td><td>0</td><td>0</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>any_one_claim</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">Loose — any single claim carrying the code</span></td>
-          <td>3,239</td><td>37.4%</td>
-          <td>0</td><td>0</td><td>0</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>two_outpatient</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">Outpatient-only — 2 Part B claims 1+ day apart, ignoring inpatient</span></td>
-          <td>3,174</td><td>36.6%</td>
-          <td>0</td><td>0</td><td>0</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>inpatient_only</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">Inpatient-only — 1 Part A claim</span></td>
-          <td>1,308</td><td>15.1%</td>
-          <td>0</td><td>0</td><td>0</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>ccw_narrow_codes</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">CCW rule, narrowed code set — 250.xx only, no complication codes</span></td>
-          <td>3,178</td><td>36.7%</td>
-          <td>0</td><td>0</td><td>0</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr></tbody></table>
+        <tbody><tr><td class="l"><b>ccw_official</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">CCW official — 1 inpatient/SNF/HH claim, or 2 Part B claims 1+ day apart</span></td>
+          <td>2,612</td><td>30.1%</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>any_one_claim</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">Loose — any single claim carrying the code</span></td>
+          <td>3,117</td><td>35.9%</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>two_outpatient</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">Outpatient-only — 2 Part B claims 1+ day apart, ignoring inpatient</span></td>
+          <td>2,569</td><td>29.6%</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>inpatient_only</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">Inpatient-only — 1 Part A claim</span></td>
+          <td>791</td><td>9.1%</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>ccw_narrow_codes</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">CCW rule, narrowed code set — 250.xx only, no complication codes</span></td>
+          <td>2,609</td><td>30.1%</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr></tbody></table>
         <p class="note"><b>Confusion counts print even when validity is suppressed.</b>
         They count rows in a file, which stays factual. What is suppressed is reading
         them as a measure of how well a definition finds real patients. Where the
         dataset ships no reference standard at all, they are zero because the
         quantity is undefined rather than small.</p></div><div class="card">
-        <p class="note" style="margin-top:0"><b>2.48×</b> between the widest
-        (any_one_claim, 3,239) and narrowest
-        (inpatient_only, 1,308) definition —
-        <b>1,931 people</b> sit in one list and not the other.</p>
+        <p class="note" style="margin-top:0"><b>3.94×</b> between the widest
+        (any_one_claim, 3,117) and narrowest
+        (inpatient_only, 791) definition —
+        <b>2,326 people</b> sit in one list and not the other.</p>
         <table style="margin-top:14px"><thead><tr><th>definition pair</th>
         <th>people who change status</th><th>overlap</th></tr></thead>
-        <tbody><tr><td class="l">any_one_claim vs inpatient_only</td><td>1,931</td><td>40%</td></tr><tr><td class="l">two_outpatient vs inpatient_only</td><td>1,874</td><td>41%</td></tr><tr><td class="l">ccw_official vs inpatient_only</td><td>1,870</td><td>41%</td></tr><tr><td class="l">inpatient_only vs ccw_narrow_codes</td><td>1,870</td><td>41%</td></tr><tr><td class="l">any_one_claim vs two_outpatient</td><td>65</td><td>98%</td></tr><tr><td class="l">ccw_official vs any_one_claim</td><td>61</td><td>98%</td></tr><tr><td class="l">any_one_claim vs ccw_narrow_codes</td><td>61</td><td>98%</td></tr><tr><td class="l">ccw_official vs two_outpatient</td><td>4</td><td>100%</td></tr><tr><td class="l">two_outpatient vs ccw_narrow_codes</td><td>4</td><td>100%</td></tr><tr><td class="l">ccw_official vs ccw_narrow_codes</td><td>0</td><td>100%</td></tr></tbody></table></div><h2>2 · CMS 2008–2010 Data Entrepreneurs&#x27; Synthetic Public Use File (DE-SynPUF), Sample 1</h2><p class="note" style="margin:-6px 0 12px">ICD-9 · 2008–2010 · the one that ships a reference standard</p><div class="verdict bad">Validity metrics suppressed. Failed gates: G3, G4, G5. Descriptive counts remain valid.</div><div class="card"><div class="gate"><div class="k">G1</div>
+        <tbody><tr><td class="l">any_one_claim vs inpatient_only</td><td>2,326</td><td>25%</td></tr><tr><td class="l">two_outpatient vs inpatient_only</td><td>1,864</td><td>29%</td></tr><tr><td class="l">ccw_official vs inpatient_only</td><td>1,821</td><td>30%</td></tr><tr><td class="l">inpatient_only vs ccw_narrow_codes</td><td>1,818</td><td>30%</td></tr><tr><td class="l">any_one_claim vs two_outpatient</td><td>548</td><td>82%</td></tr><tr><td class="l">any_one_claim vs ccw_narrow_codes</td><td>508</td><td>84%</td></tr><tr><td class="l">ccw_official vs any_one_claim</td><td>505</td><td>84%</td></tr><tr><td class="l">two_outpatient vs ccw_narrow_codes</td><td>46</td><td>98%</td></tr><tr><td class="l">ccw_official vs two_outpatient</td><td>43</td><td>98%</td></tr><tr><td class="l">ccw_official vs ccw_narrow_codes</td><td>3</td><td>100%</td></tr></tbody></table></div><h2>2 · CMS Synthetic RIF measured across its full 2015–2023 extent</h2><p class="note" style="margin:-6px 0 12px">THE SAME FILE, MEASURED WRONG · window set to the whole 2015–2023 extract instead of one fiscal year</p><div class="verdict bad">Validity metrics suppressed. Failed gates: G1, G2, G3, G4, G5. Descriptive counts remain valid.</div><div class="card"><div class="gate"><div class="k">G1</div>
+          <div><h3>The same diagnosis code recurs at a plausible rate</h3><div class="m">98.1% of condition-positive people carry the same code on 2+ distinct dates (3,225 of 3,286); band 10–90% — above ceiling — saturated; every definition collapses onto the same cohort</div>
+          <div class="w">The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.</div></div>
+          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G2</div>
+          <div><h3>Reference standard and signal actually disagree</h3><div class="m">no reference standard ships with this dataset</div>
+          <div class="w">Sensitivity and PPV are statements about agreement with some standard. With no standard in the file there is nothing to agree or disagree with, so these quantities are undefined rather than merely uncertain.</div><blockquote>MBSF Base segment only — no CCW flags</blockquote></div>
+          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G3</div>
+          <div><h3>Inter-variable relationships preserved by the publisher</h3><div class="m">publisher states relationships were altered</div>
+          <div class="w">Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this — only the documentation does.</div><blockquote>Synthetic RIF User Guide (May 2023), §1: these files &quot;have very limited inferential research value and should not be used draw conclusions about Medicare beneficiaries due to the synthetic processes used to create the files.&quot; §2.1 adds that the data &quot;should not be used for clinical discovery and scientific inference.&quot; CMS&#x27;s own comparison against real claims (§5.1) found few association rules in common, noting &quot;the synthetic data will typically only use one code for diabetes while the real data might have dozens of different diabetes codes indicating various stages of disease.&quot;</blockquote></div>
+          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G4</div>
+          <div><h3>Reference standard is independent of the signals being scored</h3><div class="m">reference is itself computed from the same claims</div>
+          <div class="w">Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.</div><blockquote>no reference standard exists</blockquote></div>
+          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G5</div>
+          <div><h3>Code set is pinned to an ICD-10-CM vintage</h3><div class="m">pinned to FY2022 (1 Oct 2021 – 30 Sep 2022), but the data spans 2015-02-25 to 2023-03-02 — 9 ICD-10-CM revisions (FY2015–FY2023). One vintage cannot cover it.</div>
+          <div class="w">Any measurement window longer than a year crosses at least one 1 October revision, so a single pinned code set is wrong at one end or the other. The fix is a code set resolved per fiscal year and applied to the claims of that year — not a longer list, which would apply codes to periods where they did not yet exist.</div></div>
+          <div class="pill f">FAIL</div></div></div><h2>3 · CMS 2008–2010 Data Entrepreneurs&#x27; Synthetic Public Use File (DE-SynPUF), Sample 1</h2><p class="note" style="margin:-6px 0 12px">PREVIOUS · ICD-9 · 2008–2009 · the file most published work still uses</p><div class="verdict bad">Validity metrics suppressed. Failed gates: G3, G4, G5. Descriptive counts remain valid.</div><div class="card"><div class="gate"><div class="k">G1</div>
           <div><h3>The same diagnosis code recurs at a plausible rate</h3><div class="m">27.7% of condition-positive people carry the same code on 2+ distinct dates (13,192 of 47,709); band 10–90% — inside the plausible band</div>
           <div class="w">The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.</div></div>
           <div class="pill p">PASS</div></div><div class="gate"><div class="k">G2</div>
@@ -121,32 +128,22 @@ recent one fails all four.</p></div>
           <div class="pill f">FAIL</div></div></div><div class="card">
         <table><thead><tr><th>definition</th><th>selected</th><th>share</th>
         <th>TP</th><th>FP</th><th>FN</th><th>sensitivity</th><th>PPV</th></tr></thead>
-        <tbody><tr><td class="l"><b>ccw_official</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">CCW official — 1 inpatient/SNF/HH claim, or 2 Part B claims 1+ day apart</span></td>
+        <tbody><tr><td class="l"><b>ccw_official</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">CCW official — 1 inpatient/SNF/HH claim, or 2 Part B claims 1+ day apart</span></td>
           <td>21,118</td><td>18.4%</td>
-          <td>18,380</td><td>2,738</td><td>29,329</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>any_one_claim</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">Loose — any single claim carrying the code</span></td>
+          <td>18,380</td><td>2,738</td>
+          <td>29,329</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>any_one_claim</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">Loose — any single claim carrying the code</span></td>
           <td>38,050</td><td>33.2%</td>
-          <td>29,348</td><td>8,702</td><td>18,361</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>two_outpatient</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">Outpatient-only — 2 Part B claims 1+ day apart, ignoring inpatient</span></td>
+          <td>29,348</td><td>8,702</td>
+          <td>18,361</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>two_outpatient</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">Outpatient-only — 2 Part B claims 1+ day apart, ignoring inpatient</span></td>
           <td>12,661</td><td>11.1%</td>
-          <td>11,122</td><td>1,539</td><td>36,587</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>inpatient_only</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">Inpatient-only — 1 Part A claim</span></td>
+          <td>11,122</td><td>1,539</td>
+          <td>36,587</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>inpatient_only</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">Inpatient-only — 1 Part A claim</span></td>
           <td>11,264</td><td>9.8%</td>
-          <td>9,967</td><td>1,297</td><td>37,742</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>ccw_narrow_codes</b>
-          <span style="color:#898781">v1.0.0</span><br>
-          <span style="font-size:12.5px;color:#52514e">CCW rule, narrowed code set — 250.xx only, no complication codes</span></td>
+          <td>9,967</td><td>1,297</td>
+          <td>37,742</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>ccw_narrow_codes</b> <span style="color:#898781">v1.0.0</span><br><span style="font-size:12.5px;color:#52514e">CCW rule, narrowed code set — 250.xx only, no complication codes</span></td>
           <td>20,530</td><td>17.9%</td>
-          <td>17,893</td><td>2,637</td><td>29,816</td>
-          <td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr></tbody></table>
+          <td>17,893</td><td>2,637</td>
+          <td>29,816</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr></tbody></table>
         <p class="note"><b>Confusion counts print even when validity is suppressed.</b>
         They count rows in a file, which stays factual. What is suppressed is reading
         them as a measure of how well a definition finds real patients. Where the
@@ -158,22 +155,45 @@ recent one fails all four.</p></div>
         <b>26,786 people</b> sit in one list and not the other.</p>
         <table style="margin-top:14px"><thead><tr><th>definition pair</th>
         <th>people who change status</th><th>overlap</th></tr></thead>
-        <tbody><tr><td class="l">any_one_claim vs inpatient_only</td><td>26,786</td><td>30%</td></tr><tr><td class="l">any_one_claim vs two_outpatient</td><td>25,389</td><td>33%</td></tr><tr><td class="l">two_outpatient vs inpatient_only</td><td>18,311</td><td>13%</td></tr><tr><td class="l">any_one_claim vs ccw_narrow_codes</td><td>17,520</td><td>54%</td></tr><tr><td class="l">ccw_official vs any_one_claim</td><td>16,932</td><td>56%</td></tr><tr><td class="l">inpatient_only vs ccw_narrow_codes</td><td>9,924</td><td>52%</td></tr><tr><td class="l">ccw_official vs inpatient_only</td><td>9,854</td><td>53%</td></tr><tr><td class="l">ccw_official vs two_outpatient</td><td>8,457</td><td>60%</td></tr><tr><td class="l">two_outpatient vs ccw_narrow_codes</td><td>8,393</td><td>60%</td></tr><tr><td class="l">ccw_official vs ccw_narrow_codes</td><td>588</td><td>97%</td></tr></tbody></table></div><h2>3 · Synthea sample synthetic patient records (CSV, latest)</h2><p class="note" style="margin:-6px 0 12px">SNOMED · native CSV export · where this project started</p><div class="verdict bad">Validity metrics suppressed. Failed gates: G1, G2, G5. Descriptive counts remain valid.</div><div class="card"><div class="gate"><div class="k">G1</div>
-          <div><h3>The same diagnosis code recurs at a plausible rate</h3><div class="m">0.0% of condition-positive people carry the same code on 2+ distinct dates (0 of 15); band 10–90% — below floor — N-claims rules identify nobody</div>
+        <tbody><tr><td class="l">any_one_claim vs inpatient_only</td><td>26,786</td><td>30%</td></tr><tr><td class="l">any_one_claim vs two_outpatient</td><td>25,389</td><td>33%</td></tr><tr><td class="l">two_outpatient vs inpatient_only</td><td>18,311</td><td>13%</td></tr><tr><td class="l">any_one_claim vs ccw_narrow_codes</td><td>17,520</td><td>54%</td></tr><tr><td class="l">ccw_official vs any_one_claim</td><td>16,932</td><td>56%</td></tr><tr><td class="l">inpatient_only vs ccw_narrow_codes</td><td>9,924</td><td>52%</td></tr><tr><td class="l">ccw_official vs inpatient_only</td><td>9,854</td><td>53%</td></tr><tr><td class="l">ccw_official vs two_outpatient</td><td>8,457</td><td>60%</td></tr><tr><td class="l">two_outpatient vs ccw_narrow_codes</td><td>8,393</td><td>60%</td></tr><tr><td class="l">ccw_official vs ccw_narrow_codes</td><td>588</td><td>97%</td></tr></tbody></table></div><h2>4 · Control extract (FY2026, chart-reviewed reference)</h2><p class="note" style="margin:-6px 0 12px">CONTROL · a properly constituted extract · must pass all five</p><div class="verdict ok">All four gates pass — validity metrics may be reported.</div><div class="card"><div class="gate"><div class="k">G1</div>
+          <div><h3>The same diagnosis code recurs at a plausible rate</h3><div class="m">51.4% of condition-positive people carry the same code on 2+ distinct dates (696 of 1,353); band 10–90% — inside the plausible band</div>
           <div class="w">The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.</div></div>
-          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G2</div>
-          <div><h3>Reference standard and signal actually disagree</h3><div class="m">false positives=0, false negatives=15</div>
+          <div class="pill p">PASS</div></div><div class="gate"><div class="k">G2</div>
+          <div><h3>Reference standard and signal actually disagree</h3><div class="m">false positives=111, false negatives=469</div>
           <div class="w">Measuring how wrong a definition is requires the data to contain wrongness. When every signal is perfectly specific, precision is 100% by construction and carries no information about the real world.</div></div>
-          <div class="pill f">FAIL</div></div><div class="gate"><div class="k">G3</div>
+          <div class="pill p">PASS</div></div><div class="gate"><div class="k">G3</div>
           <div><h3>Inter-variable relationships preserved by the publisher</h3><div class="m">publisher states relationships are preserved</div>
-          <div class="w">Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this — only the documentation does.</div><blockquote>Synthea generates records forward from disease modules rather than by perturbing real records, so relationships between a condition and its downstream labs, medications and encounters are generated intact. Published validation nonetheless found it models demographics and service probability well but heterogeneous outcomes poorly (Chen et al., JAMIA Open / PMC6416981).</blockquote></div>
+          <div class="w">Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this — only the documentation does.</div><blockquote>direct extract from the claims warehouse; no de-identification, sampling or synthesis</blockquote></div>
           <div class="pill p">PASS</div></div><div class="gate"><div class="k">G4</div>
           <div><h3>Reference standard is independent of the signals being scored</h3><div class="m">reference derived independently (e.g. chart review)</div>
-          <div class="w">Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.</div><blockquote>The condition record is emitted by the generative module itself rather than inferred from claims, so it is independent of the observable signals a phenotype would use. This is the one gate Synthea passes cleanly, and it is why the dataset is attractive for this work before you measure G1 and G2.</blockquote></div>
+          <div class="w">Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.</div><blockquote>400-chart review by two coders, adjudicated; sampled independently of the claims feed</blockquote></div>
           <div class="pill p">PASS</div></div><div class="gate"><div class="k">G5</div>
-          <div><h3>Code set is pinned to an ICD-10-CM vintage</h3><div class="m">claims are coded in SNOMED CT, not ICD-10-CM</div>
-          <div class="w">A phenotype is only transferable to claims coded the same way. Work done against a retired or non-billing code system does not carry over to a claim submitted today, however sound it is.</div><blockquote>Synthea&#x27;s native export speaks SNOMED CT, not a billing code system. Nothing here exercises the ICD-10-CM code set a claims phenotype actually runs on, so the code list cannot be validated at all.</blockquote></div>
-          <div class="pill f">FAIL</div></div></div>
+          <div><h3>Code set is pinned to an ICD-10-CM vintage</h3><div class="m">pinned to FY2026 (1 Oct 2025 – 30 Sep 2026); data spans 2025-10-01 to 2026-07-28 (FY2026)</div>
+          <div class="w">A code set pinned outside the period it is applied to either omits codes that occur in the data or includes codes that cannot. Both shift the cohort quietly.</div><blockquote>prefix drift FY2025 → FY2026: +E11A (Type 2 diabetes mellitus without complications in remission)</blockquote></div>
+          <div class="pill p">PASS</div></div></div><div class="card">
+        <table><thead><tr><th>definition</th><th>selected</th><th>share</th>
+        <th>TP</th><th>FP</th><th>FN</th><th>sensitivity</th><th>PPV</th></tr></thead>
+        <tbody><tr><td class="l"><b>ccw_official</b></td>
+          <td>782</td><td>—</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>any_one_claim</b></td>
+          <td>1,353</td><td>—</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>two_outpatient</b></td>
+          <td>635</td><td>—</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>inpatient_only</b></td>
+          <td>314</td><td>—</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr><tr><td class="l"><b>ccw_narrow_codes</b></td>
+          <td>782</td><td>—</td>
+          <td>0</td><td>0</td>
+          <td>0</td><td><span class="supp">suppressed</span></td><td><span class="supp">suppressed</span></td></tr></tbody></table>
+        <p class="note"><b>Confusion counts print even when validity is suppressed.</b>
+        They count rows in a file, which stays factual. What is suppressed is reading
+        them as a measure of how well a definition finds real patients. Where the
+        dataset ships no reference standard at all, they are zero because the
+        quantity is undefined rather than small.</p></div>
 
 <footer>
 Data: CMS Synthetic Medicare Enrollment, FFS Claims and Part D Events, 2015–2023 ·

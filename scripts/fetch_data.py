@@ -1,9 +1,15 @@
 """Download the public datasets. Nothing here needs an account or a key.
 
-DE-SynPUF is CMS's synthetic 5% Medicare sample — public domain, no data use
-agreement. Synthea is MITRE's synthetic record generator sample under Apache
-2.0. Between them, about 200 MB, and both are gitignored so the repository
-stays small and nobody is redistributing someone else's file.
+Two CMS files and the ICD-10-CM code releases they are measured under:
+
+  present   Synthetic Medicare Enrollment, FFS Claims and Part D Events —
+            ICD-10, claims 2015–2023. About 840 MB, mostly carrier claims.
+  previous  DE-SynPUF Sample 1 — ICD-9, claims 2008–2010. About 200 MB.
+  codes     ICD-10-CM code descriptions, one file per fiscal year.
+
+Everything is public domain or free with no data use agreement, and all of it
+is gitignored so the repository stays small and nobody is redistributing
+someone else's file.
 """
 
 from __future__ import annotations
@@ -21,10 +27,11 @@ RAW = ROOT / "data" / "raw"
 RIF = ROOT / "data" / "rif"
 ICD = ROOT / "data" / "icd"
 
-# ICD-10-CM is republished every 1 October. Two consecutive vintages are enough
-# to measure drift; the committed subsets under codesets/ are derived from
-# these, so the gates still run if this download fails.
-ICD_YEARS = (2025, 2026)
+# ICD-10-CM is republished every 1 October. FY2022 is the vintage the present
+# window is measured under; FY2025 and FY2026 are the pair that shows the
+# drift. The committed subsets under codesets/ are derived from these, so the
+# gates still run if this download fails.
+ICD_YEARS = (2022, 2025, 2026)
 
 CMS = ("https://www.cms.gov/Research-Statistics-Data-and-Systems/"
        "Downloadable-Public-Use-Files/SynPUFs/Downloads")
@@ -53,9 +60,6 @@ DOWNLOADS = [
      "DE1_0_2008_to_2010_Inpatient_Claims_Sample_1.csv"),
     (f"{CMS}/DE1_0_2008_to_2010_Outpatient_Claims_Sample_1.zip",
      "DE1_0_2008_to_2010_Outpatient_Claims_Sample_1.csv"),
-    ("https://synthetichealth.github.io/synthea-sample-data/downloads/latest/"
-     "synthea_sample_data_csv_latest.zip",
-     "conditions.csv"),
 ]
 
 FALLBACKS: dict[str, str] = {}
@@ -133,7 +137,6 @@ def main() -> int:
               "fee-for-service-claims-and-prescription-drug-event")
         print("  https://www.cms.gov/data-research/statistics-trends-and-reports/"
               "medicare-claims-synthetic-public-use-files")
-        print("  https://synthetichealth.github.io/synthea-sample-data/")
         return 1
     print("\nall data present. next:  cd dbt && dbt build")
     return 0

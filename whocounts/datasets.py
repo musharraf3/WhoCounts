@@ -73,36 +73,6 @@ DESYNPUF = DatasetManifest(
 )
 
 
-SYNTHEA = DatasetManifest(
-    key="synthea",
-    name="Synthea sample synthetic patient records (CSV, latest)",
-    publisher="MITRE Corporation",
-    url="https://synthetichealth.github.io/synthea/",
-    license="Apache 2.0, free download",
-    code_system="SNOMED CT",
-    data_start=date(2015, 1, 1),
-    data_end=date(2026, 12, 31),
-    code_system_retired=("Synthea's native export speaks SNOMED CT, not a "
-                         "billing code system. Nothing here exercises the "
-                         "ICD-10-CM code set a claims phenotype actually runs "
-                         "on, so the code list cannot be validated at all."),
-    covariation_preserved=True,
-    covariation_evidence=(
-        "Synthea generates records forward from disease modules rather than by "
-        "perturbing real records, so relationships between a condition and its "
-        "downstream labs, medications and encounters are generated intact. "
-        "Published validation nonetheless found it models demographics and "
-        "service probability well but heterogeneous outcomes poorly "
-        "(Chen et al., JAMIA Open / PMC6416981)."),
-    reference_standard="conditions.csv onset record emitted by the disease module",
-    reference_independent=True,
-    reference_evidence=(
-        "The condition record is emitted by the generative module itself rather "
-        "than inferred from claims, so it is independent of the observable "
-        "signals a phenotype would use. This is the one gate Synthea passes "
-        "cleanly, and it is why the dataset is attractive for this work before "
-        "you measure G1 and G2."),
-)
 
 
 SYNTHETIC_RIF = DatasetManifest(
@@ -113,8 +83,12 @@ SYNTHETIC_RIF = DatasetManifest(
          "fee-for-service-claims-and-prescription-drug-event"),
     license="Public, free download, no DUA",
     code_system="ICD-10-CM",
-    data_start=date(2015, 2, 25),
-    data_end=date(2023, 3, 2),
+    # The measurement window, not the full extent of the file. Claims run
+    # 2015-02-25 to 2023-03-02; measuring the whole span crosses eight
+    # ICD-10-CM revisions and inflates recurrence, so the window is one
+    # fiscal year and the code set is pinned to match it.
+    data_start=date(2021, 10, 1),
+    data_end=date(2022, 9, 30),
     code_system_retired="",
     covariation_preserved=False,
     covariation_evidence=(
@@ -138,4 +112,4 @@ SYNTHETIC_RIF = DatasetManifest(
 
 
 ALL: dict[str, DatasetManifest] = {
-    d.key: d for d in (SYNTHETIC_RIF, DESYNPUF, SYNTHEA)}
+    d.key: d for d in (SYNTHETIC_RIF, DESYNPUF)}

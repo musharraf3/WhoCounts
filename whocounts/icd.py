@@ -70,9 +70,18 @@ def _parse(path: Path) -> tuple[frozenset[str], dict[str, str]]:
 
 @functools.lru_cache(maxsize=None)
 def load(fiscal_year: int) -> Release | None:
-    """Full CMS release for a fiscal year, if it has been downloaded."""
-    path = DATA / f"fy{fiscal_year}" / f"icd10cm_codes_{fiscal_year}.txt"
-    if not path.exists():
+    """Full CMS release for a fiscal year, if it has been downloaded.
+
+    CMS is inconsistent about the archive layout — some years put the code file
+    at the root, others inside a "Code Descriptions" folder — so search rather
+    than assume.
+    """
+    root = DATA / f"fy{fiscal_year}"
+    if not root.exists():
+        return None
+    name = f"icd10cm_codes_{fiscal_year}.txt"
+    path = next((p for p in [root / name, *root.rglob(name)] if p.exists()), None)
+    if path is None:
         return None
     codes, desc = _parse(path)
     return Release(fiscal_year, codes, desc)

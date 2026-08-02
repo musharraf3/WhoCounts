@@ -16,8 +16,13 @@ vars:
   # March 2023. Both are two full calendar years.
   window_start: "2008-01-01"
   window_end: "2009-12-31"
-  rif_window_start: "2021-01-01"
-  rif_window_end: "2022-12-31"
+  # A single ICD-10-CM fiscal year, deliberately. Measuring across several
+  # years inflates code recurrence — over eight years nearly everyone with a
+  # chronic diagnosis has it twice — and no single code-set vintage can cover
+  # the span. FY2022 runs 1 Oct 2021 to 30 Sep 2022 and sits inside the claims.
+  rif_window_start: "2021-10-01"
+  rif_window_end: "2022-09-30"
+  rif_fiscal_year: 2022
   raw_dir: "../data/raw"
   rif_dir: "../data/rif"
 

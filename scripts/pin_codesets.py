@@ -23,7 +23,9 @@ from whocounts import icd  # noqa: E402
 # E08-E13 block so a narrower phenotype can be resolved against it later
 # without another download.
 FAMILIES = {"diabetes": ("E08", "E09", "E10", "E11", "E13")}
-YEARS = (2025, 2026)
+# FY2022 is the vintage the present-data window is measured under; FY2025 and
+# FY2026 are the pair that shows the drift.
+YEARS = (2022, 2025, 2026)
 
 
 def main() -> int:

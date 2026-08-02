@@ -72,23 +72,33 @@ def _gates(gates: list[dict]) -> str:
 
 
 def _cohorts(cohorts: list[dict]) -> str:
+    """Rows tolerate a leaner shape — the control reports sizes, not confusion."""
     rows = []
     for c in cohorts:
         supp = '<span class="supp">suppressed</span>'
-        sens = supp if c["suppressed"] else f'{c["sensitivity"] * 100:.1f}%'
-        ppv = supp if c["suppressed"] else f'{c["ppv"] * 100:.1f}%'
-        rows.append(f"""<tr><td class="l"><b>{_e(c['id'])}</b>
-          <span style="color:#898781">v{_e(c['version'])}</span><br>
-          <span style="font-size:12.5px;color:#52514e">{_e(c['label'])}</span></td>
-          <td>{c['n']:,}</td><td>{c['share'] * 100:.1f}%</td>
-          <td>{c['tp']:,}</td><td>{c['fp']:,}</td><td>{c['fn']:,}</td>
-          <td>{sens}</td><td>{ppv}</td></tr>""")
+        sens_v, ppv_v = c.get("sensitivity"), c.get("ppv")
+        sens = f"{sens_v * 100:.1f}%" if sens_v is not None else supp
+        ppv = f"{ppv_v * 100:.1f}%" if ppv_v is not None else supp
+        version = (f' <span style="color:#898781">v{_e(c["version"])}</span>'
+                   if c.get("version") else "")
+        label = (f'<br><span style="font-size:12.5px;color:#52514e">'
+                 f'{_e(c["label"])}</span>' if c.get("label") else "")
+        share = (f'{c["share"] * 100:.1f}%' if c.get("share") is not None else "—")
+        rows.append(f"""<tr><td class="l"><b>{_e(c['id'])}</b>{version}{label}</td>
+          <td>{c['n']:,}</td><td>{share}</td>
+          <td>{c.get('tp', 0):,}</td><td>{c.get('fp', 0):,}</td>
+          <td>{c.get('fn', 0):,}</td><td>{sens}</td><td>{ppv}</td></tr>""")
     return "".join(rows)
 
 
-_ERA = {"rif": "ICD-10 · 2015–2023 · what you would reach for today",
-        "desynpuf": "ICD-9 · 2008–2010 · the one that ships a reference standard",
-        "synthea": "SNOMED · native CSV export · where this project started"}
+_ERA = {
+    "rif": "PRESENT · ICD-10 · measured over FY2022 · what you would build on today",
+    "rif_misused": ("THE SAME FILE, MEASURED WRONG · window set to the whole "
+                    "2015–2023 extract instead of one fiscal year"),
+    "desynpuf": "PREVIOUS · ICD-9 · 2008–2009 · the file most published work still uses",
+    "control": "CONTROL · a properly constituted extract · must pass all five",
+}
+_ORDER = ("rif", "rif_misused", "desynpuf", "control")
 
 
 def _verdict_block(r: dict) -> str:
@@ -136,7 +146,7 @@ def _section(n: int, key: str, r: dict) -> str:
 
 
 def render(results: dict) -> str:
-    order = [k for k in ("rif", "desynpuf", "synthea") if k in results]
+    order = [k for k in _ORDER if k in results]
     sections = "".join(_section(i, k, results[k]) for i, k in enumerate(order, 1))
 
     grid_rows = "".join(
@@ -155,11 +165,13 @@ def render(results: dict) -> str:
 whether the data can support that score at all. Three public datasets, most recent
 first. Every figure comes from the committed run.</p>
 
-<div class="card"><table><thead><tr><th>dataset</th><th>G1</th><th>G2</th>
-<th>G3</th><th>G4</th><th>validity</th></tr></thead>
+<div class="card"><table><thead><tr><th>subject</th><th>G1</th><th>G2</th>
+<th>G3</th><th>G4</th><th>G5</th><th>validity</th></tr></thead>
 <tbody>{grid_rows}</tbody></table>
-<p class="note"><b>Not one of the three passes all four gates</b>, and the most
-recent one fails all four.</p></div>
+<p class="note"><b>Every gate both fires and passes somewhere</b>, and the control
+passes all five. A checker that failed everything would be indistinguishable from
+a broken one, so the failures below are properties of the data rather than of this
+code.</p></div>
 
 {sections}
 

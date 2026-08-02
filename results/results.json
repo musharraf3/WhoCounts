@@ -4,12 +4,13 @@
     "population": 8671,
     "reference_positive": 0,
     "can_report_validity": false,
+    "gates_passed": 2,
     "gates": [
       {
         "gate": "G1",
         "title": "The same diagnosis code recurs at a plausible rate",
-        "verdict": "fail",
-        "measured": "99.6% of condition-positive people carry the same code on 2+ distinct dates (3,225 of 3,239); band 10\u201390% \u2014 above ceiling \u2014 saturated; every definition collapses onto the same cohort",
+        "verdict": "pass",
+        "measured": "83.0% of condition-positive people carry the same code on 2+ distinct dates (2,587 of 3,117); band 10\u201390% \u2014 inside the plausible band",
         "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.",
         "evidence": ""
       },
@@ -40,10 +41,10 @@
       {
         "gate": "G5",
         "title": "Code set is pinned to an ICD-10-CM vintage",
-        "verdict": "fail",
-        "measured": "code set is an unpinned prefix pattern \u2014 membership changes every 1 October without an edit",
-        "why": "A prefix pattern has no vintage. When CMS publishes, the cohort changes and no code review catches it, because no code changed.",
-        "evidence": "prefix drift FY2025 \u2192 FY2026: +E11A (Type 2 diabetes mellitus without complications in remission)"
+        "verdict": "pass",
+        "measured": "pinned to FY2022 (1 Oct 2021 \u2013 30 Sep 2022); data spans 2021-10-01 to 2022-09-30 (FY2022)",
+        "why": "A code set pinned outside the period it is applied to either omits codes that occur in the data or includes codes that cannot. Both shift the cohort quietly.",
+        "evidence": "the same prefix pattern drifts FY2025 \u2192 FY2026: +E11A (Type 2 diabetes mellitus without complications in remission)"
       }
     ],
     "cohorts": [
@@ -51,8 +52,8 @@
         "id": "ccw_official",
         "version": "1.0.0",
         "label": "CCW official \u2014 1 inpatient/SNF/HH claim, or 2 Part B claims 1+ day apart",
-        "n": 3178,
-        "share": 0.36650905316572485,
+        "n": 2612,
+        "share": 0.3012339983854227,
         "tp": 0,
         "fp": 0,
         "fn": 0,
@@ -65,8 +66,8 @@
         "id": "any_one_claim",
         "version": "1.0.0",
         "label": "Loose \u2014 any single claim carrying the code",
-        "n": 3239,
-        "share": 0.37354399723215315,
+        "n": 3117,
+        "share": 0.3594741090992965,
         "tp": 0,
         "fp": 0,
         "fn": 0,
@@ -79,8 +80,8 @@
         "id": "two_outpatient",
         "version": "1.0.0",
         "label": "Outpatient-only \u2014 2 Part B claims 1+ day apart, ignoring inpatient",
-        "n": 3174,
-        "share": 0.3660477453580902,
+        "n": 2569,
+        "share": 0.29627493945335026,
         "tp": 0,
         "fp": 0,
         "fn": 0,
@@ -93,8 +94,8 @@
         "id": "inpatient_only",
         "version": "1.0.0",
         "label": "Inpatient-only \u2014 1 Part A claim",
-        "n": 1308,
-        "share": 0.15084765309652867,
+        "n": 791,
+        "share": 0.0912236189597509,
         "tp": 0,
         "fp": 0,
         "fn": 0,
@@ -107,8 +108,8 @@
         "id": "ccw_narrow_codes",
         "version": "1.0.0",
         "label": "CCW rule, narrowed code set \u2014 250.xx only, no complication codes",
-        "n": 3178,
-        "share": 0.36650905316572485,
+        "n": 2609,
+        "share": 0.3008880175296967,
         "tp": 0,
         "fp": 0,
         "fn": 0,
@@ -120,91 +121,141 @@
     ],
     "swing": {
       "sizes": {
-        "ccw_official": 3178,
-        "any_one_claim": 3239,
-        "two_outpatient": 3174,
-        "inpatient_only": 1308,
-        "ccw_narrow_codes": 3178
+        "ccw_official": 2612,
+        "any_one_claim": 3117,
+        "two_outpatient": 2569,
+        "inpatient_only": 791,
+        "ccw_narrow_codes": 2609
       },
       "smallest": [
         "inpatient_only",
-        1308
+        791
       ],
       "largest": [
         "any_one_claim",
-        3239
+        3117
       ],
-      "ratio": 2.4762996941896023,
-      "in_larger_not_smaller": 1931
+      "ratio": 3.940581542351454,
+      "in_larger_not_smaller": 2326
     },
     "pairs": [
       {
         "left": "ccw_official",
         "right": "any_one_claim",
-        "disagreement": 61,
-        "jaccard": 0.981167026860142
+        "disagreement": 505,
+        "jaccard": 0.8379852422200834
       },
       {
         "left": "ccw_official",
         "right": "two_outpatient",
-        "disagreement": 4,
-        "jaccard": 0.9987413467589679
+        "disagreement": 43,
+        "jaccard": 0.9835375191424196
       },
       {
         "left": "ccw_official",
         "right": "inpatient_only",
-        "disagreement": 1870,
-        "jaccard": 0.4115796098174953
+        "disagreement": 1821,
+        "jaccard": 0.30283307810107196
       },
       {
         "left": "ccw_official",
         "right": "ccw_narrow_codes",
-        "disagreement": 0,
-        "jaccard": 1.0
+        "disagreement": 3,
+        "jaccard": 0.9988514548238897
       },
       {
         "left": "any_one_claim",
         "right": "two_outpatient",
-        "disagreement": 65,
-        "jaccard": 0.9799320778017907
+        "disagreement": 548,
+        "jaccard": 0.8241899262111004
       },
       {
         "left": "any_one_claim",
         "right": "inpatient_only",
-        "disagreement": 1931,
-        "jaccard": 0.4038283420808892
+        "disagreement": 2326,
+        "jaccard": 0.2537696503047802
       },
       {
         "left": "any_one_claim",
         "right": "ccw_narrow_codes",
-        "disagreement": 61,
-        "jaccard": 0.981167026860142
+        "disagreement": 508,
+        "jaccard": 0.83702277831248
       },
       {
         "left": "two_outpatient",
         "right": "inpatient_only",
-        "disagreement": 1874,
-        "jaccard": 0.41032095657646317
+        "disagreement": 1864,
+        "jaccard": 0.28637059724349156
       },
       {
         "left": "two_outpatient",
         "right": "ccw_narrow_codes",
-        "disagreement": 4,
-        "jaccard": 0.9987413467589679
+        "disagreement": 46,
+        "jaccard": 0.9823889739663093
       },
       {
         "left": "inpatient_only",
         "right": "ccw_narrow_codes",
-        "disagreement": 1870,
-        "jaccard": 0.4115796098174953
+        "disagreement": 1818,
+        "jaccard": 0.3031812955155232
       }
     ]
+  },
+  "rif_misused": {
+    "dataset": "CMS Synthetic RIF measured across its full 2015\u20132023 extent",
+    "population": 8671,
+    "can_report_validity": false,
+    "gates_passed": 0,
+    "gates": [
+      {
+        "gate": "G1",
+        "title": "The same diagnosis code recurs at a plausible rate",
+        "verdict": "fail",
+        "measured": "98.1% of condition-positive people carry the same code on 2+ distinct dates (3,225 of 3,286); band 10\u201390% \u2014 above ceiling \u2014 saturated; every definition collapses onto the same cohort",
+        "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.",
+        "evidence": ""
+      },
+      {
+        "gate": "G2",
+        "title": "Reference standard and signal actually disagree",
+        "verdict": "fail",
+        "measured": "no reference standard ships with this dataset",
+        "why": "Sensitivity and PPV are statements about agreement with some standard. With no standard in the file there is nothing to agree or disagree with, so these quantities are undefined rather than merely uncertain.",
+        "evidence": "MBSF Base segment only \u2014 no CCW flags"
+      },
+      {
+        "gate": "G3",
+        "title": "Inter-variable relationships preserved by the publisher",
+        "verdict": "fail",
+        "measured": "publisher states relationships were altered",
+        "why": "Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this \u2014 only the documentation does.",
+        "evidence": "Synthetic RIF User Guide (May 2023), \u00a71: these files \"have very limited inferential research value and should not be used draw conclusions about Medicare beneficiaries due to the synthetic processes used to create the files.\" \u00a72.1 adds that the data \"should not be used for clinical discovery and scientific inference.\" CMS's own comparison against real claims (\u00a75.1) found few association rules in common, noting \"the synthetic data will typically only use one code for diabetes while the real data might have dozens of different diabetes codes indicating various stages of disease.\""
+      },
+      {
+        "gate": "G4",
+        "title": "Reference standard is independent of the signals being scored",
+        "verdict": "fail",
+        "measured": "reference is itself computed from the same claims",
+        "why": "Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.",
+        "evidence": "no reference standard exists"
+      },
+      {
+        "gate": "G5",
+        "title": "Code set is pinned to an ICD-10-CM vintage",
+        "verdict": "fail",
+        "measured": "pinned to FY2022 (1 Oct 2021 \u2013 30 Sep 2022), but the data spans 2015-02-25 to 2023-03-02 \u2014 9 ICD-10-CM revisions (FY2015\u2013FY2023). One vintage cannot cover it.",
+        "why": "Any measurement window longer than a year crosses at least one 1 October revision, so a single pinned code set is wrong at one end or the other. The fix is a code set resolved per fiscal year and applied to the claims of that year \u2014 not a longer list, which would apply codes to periods where they did not yet exist.",
+        "evidence": ""
+      }
+    ],
+    "cohorts": []
   },
   "desynpuf": {
     "dataset": "CMS 2008\u20132010 Data Entrepreneurs' Synthetic Public Use File (DE-SynPUF), Sample 1",
     "population": 114538,
     "reference_positive": 47709,
     "can_report_validity": false,
+    "gates_passed": 2,
     "gates": [
       {
         "gate": "G1",
@@ -401,26 +452,25 @@
       }
     ]
   },
-  "synthea": {
-    "dataset": "Synthea sample synthetic patient records (CSV, latest)",
-    "population": 108,
-    "reference_positive": 15,
-    "recurring": 0,
-    "can_report_validity": false,
+  "control": {
+    "dataset": "Control extract (FY2026, chart-reviewed reference)",
+    "population": 4000,
+    "can_report_validity": true,
+    "gates_passed": 5,
     "gates": [
       {
         "gate": "G1",
         "title": "The same diagnosis code recurs at a plausible rate",
-        "verdict": "fail",
-        "measured": "0.0% of condition-positive people carry the same code on 2+ distinct dates (0 of 15); band 10\u201390% \u2014 below floor \u2014 N-claims rules identify nobody",
+        "verdict": "pass",
+        "measured": "51.4% of condition-positive people carry the same code on 2+ distinct dates (696 of 1,353); band 10\u201390% \u2014 inside the plausible band",
         "why": "The most widely used claims phenotypes require two or more claims. If the data records a chronic diagnosis only once, those rules identify nobody and the output looks like a broken rule rather than absent data. If it stamps the code on nearly every claim, the rules stop discriminating and the data quietly teaches that the choice of definition is irrelevant.",
         "evidence": ""
       },
       {
         "gate": "G2",
         "title": "Reference standard and signal actually disagree",
-        "verdict": "fail",
-        "measured": "false positives=0, false negatives=15",
+        "verdict": "pass",
+        "measured": "false positives=111, false negatives=469",
         "why": "Measuring how wrong a definition is requires the data to contain wrongness. When every signal is perfectly specific, precision is 100% by construction and carries no information about the real world.",
         "evidence": ""
       },
@@ -430,7 +480,7 @@
         "verdict": "pass",
         "measured": "publisher states relationships are preserved",
         "why": "Validity is a statement about the relationship between a claim signal and a condition flag. If that relationship was deliberately altered for disclosure control, the measurement describes the synthesis process, not clinical reality. Nothing in the file reveals this \u2014 only the documentation does.",
-        "evidence": "Synthea generates records forward from disease modules rather than by perturbing real records, so relationships between a condition and its downstream labs, medications and encounters are generated intact. Published validation nonetheless found it models demographics and service probability well but heterogeneous outcomes poorly (Chen et al., JAMIA Open / PMC6416981)."
+        "evidence": "direct extract from the claims warehouse; no de-identification, sampling or synthesis"
       },
       {
         "gate": "G4",
@@ -438,15 +488,42 @@
         "verdict": "pass",
         "measured": "reference derived independently (e.g. chart review)",
         "why": "Scoring a claims rule against a flag that was itself produced by a claims rule measures the distance between two algorithms, not the distance from either one to the patient. Agreement is inflated and the inflation cannot be estimated from within the data.",
-        "evidence": "The condition record is emitted by the generative module itself rather than inferred from claims, so it is independent of the observable signals a phenotype would use. This is the one gate Synthea passes cleanly, and it is why the dataset is attractive for this work before you measure G1 and G2."
+        "evidence": "400-chart review by two coders, adjudicated; sampled independently of the claims feed"
       },
       {
         "gate": "G5",
         "title": "Code set is pinned to an ICD-10-CM vintage",
-        "verdict": "fail",
-        "measured": "claims are coded in SNOMED CT, not ICD-10-CM",
-        "why": "A phenotype is only transferable to claims coded the same way. Work done against a retired or non-billing code system does not carry over to a claim submitted today, however sound it is.",
-        "evidence": "Synthea's native export speaks SNOMED CT, not a billing code system. Nothing here exercises the ICD-10-CM code set a claims phenotype actually runs on, so the code list cannot be validated at all."
+        "verdict": "pass",
+        "measured": "pinned to FY2026 (1 Oct 2025 \u2013 30 Sep 2026); data spans 2025-10-01 to 2026-07-28 (FY2026)",
+        "why": "A code set pinned outside the period it is applied to either omits codes that occur in the data or includes codes that cannot. Both shift the cohort quietly.",
+        "evidence": "prefix drift FY2025 \u2192 FY2026: +E11A (Type 2 diabetes mellitus without complications in remission)"
+      }
+    ],
+    "cohorts": [
+      {
+        "id": "ccw_official",
+        "n": 782,
+        "suppressed": false
+      },
+      {
+        "id": "any_one_claim",
+        "n": 1353,
+        "suppressed": false
+      },
+      {
+        "id": "two_outpatient",
+        "n": 635,
+        "suppressed": false
+      },
+      {
+        "id": "inpatient_only",
+        "n": 314,
+        "suppressed": false
+      },
+      {
+        "id": "ccw_narrow_codes",
+        "n": 782,
+        "suppressed": false
       }
     ]
   }

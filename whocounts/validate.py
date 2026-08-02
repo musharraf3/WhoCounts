@@ -40,11 +40,16 @@ def vintage_gate(manifest: datasets.DatasetManifest,
             evidence=manifest.code_system_retired,
         )
     drift = icd.prefix_drift(codesets.DIABETES_ICD10.prefixes, 2025, 2026)
-    note = (f"prefix drift FY2025 → FY2026: {drift.describe()}"
-            if drift else "")
+    note = (f"the same prefix pattern drifts FY2025 → FY2026: "
+            f"{drift.describe()}" if drift else "")
     return fitness.gate_code_vintage(
         pinned_fy, manifest.data_start, manifest.data_end,
         drift_note=note, pattern_based=pinned_fy is None)
+
+
+# The present-data window is measured under FY2022, so the code set is pinned
+# there. Pinning is what makes G5 answerable rather than automatically failed.
+PINNED_FY: dict[str, int | None] = {"rif": 2022, "desynpuf": None}
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -172,19 +177,31 @@ def measure_gates(con: duckdb.DuckDBPyConnection, counts: dict[str, dict],
                                      manifest.covariation_evidence),
             fitness.gate_independence(manifest.reference_independent,
                                       manifest.reference_evidence),
-            vintage_gate(manifest),
+            vintage_gate(manifest, PINNED_FY.get(manifest.key)),
         ],
     )
 
 
 def recurrence_share(con: duckdb.DuckDBPyConnection, dx_table: str,
-                     denom_sql: str) -> tuple[int, int]:
-    """(condition-positive, of whom same code on 2+ dates) — the G1 numerator."""
+                     denom_sql: str,
+                     window: tuple[object, object] | None = None) -> tuple[int, int]:
+    """(condition-positive, of whom same code on 2+ dates) — the G1 numerator.
+
+    The window is not optional in spirit. Measuring recurrence across several
+    years inflates it badly: over eight years almost anyone with a chronic
+    diagnosis has been coded twice, so the figure describes the length of the
+    extract rather than the coding behaviour. Recurrence has to be measured
+    over the same period the phenotype runs on.
+    """
     positive = con.execute(denom_sql).fetchone()[0]
+    clause = ""
+    if window:
+        lo, hi = window
+        clause = f"AND claim_date BETWEEN DATE '{lo}' AND DATE '{hi}'"
     recurring = con.execute(f"""
         WITH per_code AS (
             SELECT bene_id, dx_code, count(DISTINCT claim_date) AS n_dates
-            FROM {dx_table} WHERE is_diabetes_ccw
+            FROM {dx_table} WHERE is_diabetes_ccw {clause}
             GROUP BY bene_id, dx_code
         )
         SELECT count(DISTINCT bene_id) FROM per_code WHERE n_dates >= 2
@@ -204,7 +221,8 @@ def assess_without_reference(con: duckdb.DuckDBPyConnection,
     """
     population = con.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
     positive, recurring = recurrence_share(
-        con, dx_table, f"SELECT count(*) FROM {table} WHERE any_dx_days >= 1")
+        con, dx_table, f"SELECT count(*) FROM {table} WHERE any_dx_days >= 1",
+        window=(manifest.data_start, manifest.data_end))
 
     report = FitnessReport(dataset=manifest.name, gates=[
         fitness.gate_recurrence(positive, recurring),
@@ -213,7 +231,7 @@ def assess_without_reference(con: duckdb.DuckDBPyConnection,
                                  manifest.covariation_evidence),
         fitness.gate_independence(manifest.reference_independent,
                                   manifest.reference_evidence),
-        vintage_gate(manifest),
+        vintage_gate(manifest, PINNED_FY.get(manifest.key)),
     ])
     reason = report.verdict_line()
 

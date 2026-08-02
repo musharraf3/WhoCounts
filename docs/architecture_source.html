@@ -157,8 +157,11 @@
   .mk.f{background:#fbeaea; color:#a82c2c; border:1px solid #f0c6c6}
   .mk em{display:block; font-style:normal; font-size:9.5px; font-weight:600; opacity:.75;
          letter-spacing:0; margin-top:1px}
-  .fin{font-size:12.5px; color:var(--ink2); font-weight:600}
+  .fin{font-size:15px; color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums}
   .rowlead td{background:#fffdf5}
+  .rowbad td{background:#fdf6f6}
+  .rowbad td.l b{font-weight:600}
+  .rowgood td{background:#f4fbf4}
 
   .punch{margin-top:20px; border:2px solid var(--ink); border-radius:12px;
          padding:20px 24px; background:var(--surface); display:grid;
@@ -190,13 +193,14 @@
   <p class="thesis">Every care-gap outreach list starts with a definition, and nobody checks it.
      This measures how far the list moves when the definition moves — and then
      <b>refuses to report accuracy when the underlying data cannot support the claim.</b>
-     Three public datasets. Not one of them passes.</p>
+     Built on present-day ICD-10 Medicare claims, checked against what breaks when you
+     carry the previous generation forward.</p>
   <div class="meta">
     <div><span>8,671</span>beneficiaries, ICD-10</div>
     <div><span>23.7M</span>diagnosis rows flattened</div>
-    <div><span>3</span>public datasets checked</div>
     <div><span>5</span>data-fitness gates</div>
-    <div><span>FY2026</span>code set, current to today</div>
+    <div><span>FY2022 / FY2026</span>code sets, pinned</div>
+    <div><span>5 / 5</span>control passes</div>
     <div><span>50 / 50</span>tests + contracts green</div>
     <div><span>$0.00</span>total cost, no API key</div>
   </div>
@@ -225,42 +229,40 @@
 
 <!-- 2 -->
 <section>
-  <div class="shead"><div class="snum">2</div><h2>The same five definitions, two datasets, opposite lessons</h2>
-    <p>Identical rules, identical code sets, identical two-year window. Only the dataset changes.</p></div>
+  <div class="shead"><div class="snum">2</div><h2>The same five definitions, present and previous data</h2>
+    <p>Identical rules, identical code families, each measured over one fiscal year.</p></div>
   <div class="defs">
 
     <div class="panel lead">
-      <div class="ph"><span class="badge">current data</span>
-        <b>CMS Synthetic RIF · ICD-10 · 2015–2023</b>
-        <span>8,671 beneficiaries · what you would reach for today</span></div>
+      <div class="ph"><span class="badge">present</span>
+        <b>CMS Synthetic RIF · ICD-10 · FY2022</b>
+        <span>8,671 beneficiaries · what you would build on today</span></div>
       <div class="pb">
         <div class="bars">
           <div class="row"><div class="rlab">Any single claim<i>one code, anywhere</i></div>
-            <div class="track"><div class="fill" style="width:81.0%;background:var(--s2)"></div></div>
-            <div class="rval">3,239<i>37.4%</i></div></div>
+            <div class="track"><div class="fill" style="width:83.1%;background:var(--s2)"></div></div>
+            <div class="rval">3,117<i>35.9%</i></div></div>
           <div class="row"><div class="rlab">CCW official<i>1 IP or 2 Part B</i></div>
-            <div class="track"><div class="fill" style="width:79.5%;background:var(--s1)"></div></div>
-            <div class="rval">3,178<i>36.7%</i></div></div>
-          <div class="row"><div class="rlab">Narrowed code list<i>E11 only</i></div>
-            <div class="track"><div class="fill" style="width:79.5%;background:var(--s5)"></div></div>
-            <div class="rval">3,178<i>36.7%</i></div></div>
+            <div class="track"><div class="fill" style="width:69.7%;background:var(--s1)"></div></div>
+            <div class="rval">2,612<i>30.1%</i></div></div>
           <div class="row"><div class="rlab">Outpatient only<i>2+ Part B</i></div>
-            <div class="track"><div class="fill" style="width:79.4%;background:var(--s3)"></div></div>
-            <div class="rval">3,174<i>36.6%</i></div></div>
+            <div class="track"><div class="fill" style="width:68.5%;background:var(--s3)"></div></div>
+            <div class="rval">2,569<i>29.6%</i></div></div>
           <div class="row"><div class="rlab">Inpatient only<i>hospital feed alone</i></div>
-            <div class="track"><div class="fill" style="width:32.7%;background:var(--s4)"></div></div>
-            <div class="rval">1,308<i>15.1%</i></div></div>
+            <div class="track"><div class="fill" style="width:21.1%;background:var(--s4)"></div></div>
+            <div class="rval">791<i>9.1%</i></div></div>
         </div>
-        <div class="verdictline bad"><b>The top four collapse onto each other.</b>
-          Any-single-claim and two-outpatient differ by <b>65 people</b> (98% overlap), and
-          narrowing the code list changes <b>nothing at all</b> — literally zero.
-          This dataset teaches that the definition doesn’t matter.</div>
+        <div class="verdictline bad"><b>3.94× between the widest and narrowest rule</b>,
+          and <b>2,326 people</b> sit in one list and not the other. Two gates pass here —
+          the recurrence is plausible and the code set is pinned — but there is
+          <b>no reference standard in the file at all</b>, so no accuracy can be computed.</div>
       </div>
     </div>
 
     <div class="panel">
-      <div class="ph"><b>CMS DE-SynPUF · ICD-9 · 2008–2010</b>
-        <span>114,538 beneficiaries · the only one shipping a reference standard</span></div>
+      <div class="ph"><span class="badge" style="background:var(--muted)">previous</span>
+        <b>CMS DE-SynPUF · ICD-9 · 2008–2009</b>
+        <span>114,538 beneficiaries · the file most published work still uses</span></div>
       <div class="pb">
         <div class="bars">
           <div class="row"><div class="rlab">Any single claim<i>one code, anywhere</i></div>
@@ -269,9 +271,6 @@
           <div class="row"><div class="rlab">CCW official<i>1 IP or 2 Part B</i></div>
             <div class="track"><div class="fill" style="width:42.2%;background:var(--s1)"></div></div>
             <div class="rval">21,118<i>18.4%</i></div></div>
-          <div class="row"><div class="rlab">Narrowed code list<i>250.xx only</i></div>
-            <div class="track"><div class="fill" style="width:41.1%;background:var(--s5)"></div></div>
-            <div class="rval">20,530<i>17.9%</i></div></div>
           <div class="row"><div class="rlab">Outpatient only<i>2+ Part B</i></div>
             <div class="track"><div class="fill" style="width:25.3%;background:var(--s3)"></div></div>
             <div class="rval">12,661<i>11.1%</i></div></div>
@@ -280,8 +279,9 @@
             <div class="rval">11,264<i>9.8%</i></div></div>
         </div>
         <div class="verdictline good"><b>26,786 people</b> — 23% of the population — change status
-          between the widest and narrowest rule. Narrowing the code list alone moves 588.
-          <b>The rule matters 45× more than the code list</b>, and it is the thing nobody reviews.</div>
+          between the widest and narrowest rule. Narrowing the code list alone moves 588,
+          so <b>the rule matters 45× more than the code list</b>. This file has a reference
+          standard, and it is <b>ICD-9 — retired for US claims in October 2015</b>.</div>
       </div>
     </div>
 
@@ -295,9 +295,9 @@
   <div class="flow">
     <div class="step">
       <div class="tag">Source</div><h3>Public claims</h3>
-      <div class="tool">3 CMS / MITRE datasets</div>
-      <p>Current ICD-10 synthetic Medicare release, the older ICD-9 DE-SynPUF, and Synthea’s native export.</p>
-      <div class="why"><b>Why three:</b> a gate that only ever sees one dataset is a rule with no evidence behind it.</div>
+      <div class="tool">2 CMS datasets</div>
+      <p>The current ICD-10 synthetic Medicare release, and the ICD-9 DE-SynPUF most published work still uses.</p>
+      <div class="why"><b>Why two:</b> present-day data to build on, previous-generation data to show what breaks when it is carried forward.</div>
     </div>
     <div class="step">
       <div class="tag">Bronze</div><h3>Land it untouched</h3>
@@ -389,49 +389,60 @@
 <!-- 5 -->
 <section>
   <div class="shead"><div class="snum">5</div><h2>What happened when I ran the gates</h2>
-    <p>The three public datasets this work is normally built on, checked against the same four questions.</p></div>
+    <p>Two datasets, one deliberate misuse, and a control that has to pass.</p></div>
   <table class="rt">
-    <thead><tr><th class="l">dataset</th><th>G1 · recurrence</th><th>G2 · disagreement</th>
+    <thead><tr><th class="l">subject</th><th>G1 · recurrence</th><th>G2 · disagreement</th>
       <th>G3 · covariation</th><th>G4 · independence</th><th>G5 · code vintage</th>
-      <th>can report accuracy?</th></tr></thead>
+      <th>passed</th></tr></thead>
     <tbody>
       <tr class="rowlead">
-        <td class="l"><b>CMS Synthetic RIF</b><span>ICD-10 · 2015–2023 · current</span></td>
-        <td><span class="mk f">FAIL<em>99.6% — saturated</em></span></td>
+        <td class="l"><b>PRESENT — CMS Synthetic RIF</b><span>ICD-10 · FY2022 window · pinned FY2022</span></td>
+        <td><span class="mk p">PASS<em>83.0%</em></span></td>
         <td><span class="mk f">FAIL<em>no reference in file</em></span></td>
         <td><span class="mk f">FAIL<em>“limited inferential value”</em></span></td>
         <td><span class="mk f">FAIL<em>no reference exists</em></span></td>
-        <td><span class="mk f">FAIL<em>unpinned pattern</em></span></td>
-        <td class="fin">No — all five failed</td>
+        <td><span class="mk p">PASS<em>vintage covers window</em></span></td>
+        <td class="fin">2 / 5</td>
+      </tr>
+      <tr class="rowbad">
+        <td class="l"><b>&mdash; same file, measured wrong</b><span>window set to the whole 2015–2023 extract</span></td>
+        <td><span class="mk f">FAIL<em>98.1% — saturated</em></span></td>
+        <td><span class="mk f">FAIL<em>no reference in file</em></span></td>
+        <td><span class="mk f">FAIL<em>“limited inferential value”</em></span></td>
+        <td><span class="mk f">FAIL<em>no reference exists</em></span></td>
+        <td><span class="mk f">FAIL<em>spans 8 revisions</em></span></td>
+        <td class="fin">0 / 5</td>
       </tr>
       <tr>
-        <td class="l"><b>CMS DE-SynPUF</b><span>ICD-9 · 2008–2010</span></td>
+        <td class="l"><b>PREVIOUS — CMS DE-SynPUF</b><span>ICD-9 · 2008–2009</span></td>
         <td><span class="mk p">PASS<em>27.7%</em></span></td>
         <td><span class="mk p">PASS<em>2,738 FP · 29,329 FN</em></span></td>
         <td><span class="mk f">FAIL<em>“altered on purpose”</em></span></td>
         <td><span class="mk f">FAIL<em>CCW flag is a claims rule</em></span></td>
         <td><span class="mk f">FAIL<em>ICD-9, retired 2015</em></span></td>
-        <td class="fin">No — G3, G4, G5 failed</td>
+        <td class="fin">2 / 5</td>
       </tr>
-      <tr>
-        <td class="l"><b>Synthea</b><span>SNOMED · native CSV export</span></td>
-        <td><span class="mk f">FAIL<em>0.0% — 0 of 15</em></span></td>
-        <td><span class="mk f">FAIL<em>zero false positives</em></span></td>
-        <td><span class="mk p">PASS<em>generated forward</em></span></td>
-        <td><span class="mk p">PASS<em>module-emitted truth</em></span></td>
-        <td><span class="mk f">FAIL<em>SNOMED, not a claims set</em></span></td>
-        <td class="fin">No — G1, G2, G5 failed</td>
+      <tr class="rowgood">
+        <td class="l"><b>CONTROL — properly built extract</b><span>pinned FY2026 · chart-reviewed reference</span></td>
+        <td><span class="mk p">PASS<em>51.4%</em></span></td>
+        <td><span class="mk p">PASS<em>111 FP · 469 FN</em></span></td>
+        <td><span class="mk p">PASS<em>direct extract</em></span></td>
+        <td><span class="mk p">PASS<em>400-chart review</em></span></td>
+        <td><span class="mk p">PASS<em>pinned FY2026</em></span></td>
+        <td class="fin">5 / 5</td>
       </tr>
     </tbody>
   </table>
   <div class="punch">
-    <div class="big">The newest<br>one is the<br>worst one.</div>
-    <p>Each dataset has what another lacks, and <b>not one passes all five gates</b>. The 2015–2023 ICD-10
-       release — the file anyone starting this work today would download — <b>fails all five</b>, and fails
-       them invisibly: it looks the most modern and the most complete, it has carrier claims the older file
-       lacks, and it produces five cohorts that agree with each other. That agreement is the artifact.
-       CMS states in its own guide that the synthetic data “will typically only use one code for diabetes
-       while the real data might have dozens,” which is exactly why narrowing the code list here moves nobody.</p>
+    <div class="big">Every gate<br>both fires<br>and passes.</div>
+    <p>A checker that failed everything would be indistinguishable from a broken one, and there
+       would be no way to tell from the output which you had. So the control runs on every commit
+       and <b>has to pass all five</b> — which means the failures above are properties of the data
+       rather than of this code.<br><br>
+       The middle row is the same present-day file measured the way I measured it at first, across
+       its whole eight-year extent. Recurrence jumps from 83% to 98% <b>purely because the window
+       got longer</b>, and no single code-set vintage can span eight ICD-10-CM revisions.
+       <b>That mistake was mine</b>, and catching it is what the gates are for.</p>
   </div>
 </section>
 
@@ -475,19 +486,20 @@
   <div class="shead"><div class="snum">7</div><h2>What you can still say honestly</h2>
     <p>Suppressing accuracy does not leave you with nothing — counting rows in a file stays true.</p></div>
   <div class="keep">
-    <div class="kc"><b>2.48× / 3.38×</b><span>spread between widest and narrowest definition on the current and older file. A fact about the data, not an inference about medicine.</span></div>
-    <div class="kc"><b>26,786</b><span>people whose status flips between two defensible rules on DE-SynPUF. Name them, sample them, have a clinician read twenty charts.</span></div>
-    <div class="kc"><b>0 of 3</b><span>public datasets that can support a published sensitivity figure. If you need one, you need chart review — there is no free substitute.</span></div>
+    <div class="kc"><b>3.94× / 3.38×</b><span>spread between widest and narrowest definition on the present and previous file. A fact about the data, not an inference about medicine.</span></div>
+    <div class="kc"><b>2,326 / 26,786</b><span>people whose status flips between two defensible rules. Name them, sample them, have a clinician read twenty charts.</span></div>
+    <div class="kc"><b>0 of 2</b><span>public datasets that can support a published sensitivity figure. If you need one you need chart review — there is no free substitute, and knowing that before you spend a month is the point.</span></div>
   </div>
 </section>
 
 <footer>
   <p><b>Data:</b> CMS Synthetic Medicare Enrollment, FFS Claims and Part D Events, 2015–2023 (ICD-10) ·
-     CMS 2008–2010 DE-SynPUF Sample 1 (ICD-9) · Synthea sample records, MITRE, Apache 2.0.
-     All public, free, no data use agreement. <b>Definitions:</b> CMS Chronic Conditions Data Warehouse
-     chronic-condition algorithms. <b>Stack:</b> DuckDB + dbt-core + Python, all open source.
+     CMS 2008–2010 DE-SynPUF Sample 1 (ICD-9). Both public, free, no data use agreement.
+     <b>Code sets:</b> ICD-10-CM FY2022 and FY2026 code descriptions, CMS, loaded from the published files.
+     <b>Definitions:</b> CMS Chronic Conditions Data Warehouse chronic-condition algorithms.
+     <b>Stack:</b> DuckDB + dbt-core + Python, all open source.
      Every figure on this page comes from the committed run.<br>
-     <b>Not a validity study.</b> No number here estimates how well a phenotype performs on real patients — that is the finding, not a caveat.
+     <b>Not a validity study.</b> No number here estimates how well a phenotype performs on real patients — that is the finding, not a caveat. The control is a generated extract built to pass; it demonstrates that the checker discriminates, and claims nothing about medicine.
      Synthetic data throughout; no patient information of any kind. Personal project, not affiliated with or representing any employer.</p>
   <div class="repro">
     <b># reproduce end to end</b><br>

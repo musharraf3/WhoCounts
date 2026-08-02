@@ -79,17 +79,6 @@ DIABETES_ICD9_NARROW = CodeSet(
     notes="No complication codes. Defensible, narrower, and quietly different.",
 )
 
-# Synthea speaks SNOMED, not ICD-9, so the same clinical concept needs a
-# separate set. That translation step is itself a place cohorts diverge.
-DIABETES_SNOMED = CodeSet(
-    name="diabetes_snomed",
-    system="SNOMED CT",
-    prefixes=("44054006", "127013003", "90781000119102", "157141000119108",
-              "1551000119108", "368581000119106", "422034002", "4855003"),
-    source="SNOMED CT concepts emitted by Synthea's diabetes module",
-    source_url="https://github.com/synthetichealth/synthea",
-    notes="Type 2 diabetes and its Synthea-modelled complications.",
-)
 
 
 # ICD-10 diabetes, the code family the CCW algorithm names. Deliberately left

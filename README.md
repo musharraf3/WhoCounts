@@ -58,35 +58,56 @@ A second consequence falls out of the same gate: **any measurement window longer
 
 ## What happened when I ran them
 
-Three public datasets. **Not one passes all five, the most recent one fails all five, and none of the three is coded in a way you could apply to a claim submitted today.**
+Two datasets, one deliberate misuse, and a control that has to pass.
 
-| dataset | era | G1 | G2 | G3 | G4 | G5 |
+| subject | G1 | G2 | G3 | G4 | G5 | passed |
 |---|---|---|---|---|---|---|
-| **CMS Synthetic RIF** | ICD-10, 2015–2023 | FAIL — 99.6%, saturated | FAIL — no reference in file | FAIL | FAIL | FAIL — unpinned |
-| CMS DE-SynPUF | ICD-9, 2008–2010 | PASS — 27.7% | PASS — 2,738 FP / 29,329 FN | FAIL | FAIL | FAIL — ICD-9, retired 2015 |
-| Synthea native export | SNOMED | FAIL — 0.0%, 0 of 15 | FAIL — zero false positives | PASS | PASS | FAIL — not a claims code set |
+| **PRESENT** — CMS Synthetic RIF, ICD-10, FY2022 | PASS — 83.0% | FAIL — no reference in file | FAIL | FAIL | PASS — pinned FY2022 | **2/5** |
+| — *same file, measured wrong* (2015–2023 span) | FAIL — 98.1%, saturated | FAIL | FAIL | FAIL | FAIL — spans 8 revisions | **0/5** |
+| **PREVIOUS** — CMS DE-SynPUF, ICD-9, 2008–2009 | PASS — 27.7% | PASS — 2,738 FP / 29,329 FN | FAIL | FAIL | FAIL — ICD-9, retired 2015 | **2/5** |
+| **CONTROL** — properly built extract | PASS — 51.4% | PASS — 111 FP / 469 FN | PASS | PASS | PASS — pinned FY2026 | **5/5** |
 
-**Synthea** records a chronic condition once, at onset, and never restates it. Not one of its 15 diabetic patients carries the same diagnosis code on two different dates. So `≥2 claims 30+ days apart` — the most widely used claims phenotype in the industry — identifies **nobody**. It doesn't error. It returns an empty cohort that reads as a bad rule rather than absent data.
+**Every gate both fires and passes somewhere.** That check runs in the harness itself: a gate that never passes is a rule with no evidence behind it, and a gate that never fails is decoration. A checker that failed everything would be indistinguishable from a broken one, and there'd be no way to tell from the output which you had — so the control runs on every commit and has to pass all five. That's what makes the failures mean something.
 
-**DE-SynPUF** has real Medicare claim structure and CMS's own CCW chronic-condition flags, and it passes both computed gates. Then it fails the declared ones. From the DE-SynPUF User Manual, CMS's own words:
+### The present-day file — 2 of 5
+
+It passes G1 (recurrence 83.0%, plausible) and G5 (code set pinned to FY2022, which covers the window). It fails G2 **by absence**: the release ships the MBSF *Base* segment — 185 columns of enrollment, entitlement, plan and dual-status detail, and not one chronic-condition indicator. There is no standard in the file, so sensitivity isn't uncertain, it's undefined. G3 and G4 follow from that and from CMS stating these files have "very limited inferential research value and should not be used draw conclusions about Medicare beneficiaries."
+
+So you can build cohorts on it and measure how far they move. You cannot say how accurate any of them is.
+
+### The middle row is my own mistake
+
+Same file, same rules, window set to the whole 2015–2023 extract instead of one fiscal year. Recurrence jumps from **83% to 98% purely because the window got longer** — over eight years almost anyone with a chronic diagnosis has been coded twice, so the figure describes the length of the extract rather than the coding behaviour. And no single code-set vintage can span eight ICD-10-CM revisions.
+
+I made exactly this mistake and reported the 98% as a property of the dataset. It isn't. Catching it is what the gates are for, so it stays in as a row.
+
+### The previous-generation file — 2 of 5
+
+DE-SynPUF has real Medicare claim structure and CMS's own CCW chronic-condition flags, and it passes both data-measured gates that need a reference. Then it fails the declared ones. From the DE-SynPUF User Manual, CMS's own words:
 
 > "much of the interdependence and co-variation among variables has been altered on purpose to reduce the risk of re-identification, which significantly diminishes the true analytic utility of the file"
 
-The covariation a validity measurement depends on is *deliberately broken*, and it says so on page 16. G4 fails separately: the CCW flag is itself a claims-derived algorithm, so scoring a claims rule against it measures the distance between two algorithms, not the distance from either one to the patient.
+The covariation a validity measurement depends on is *deliberately broken*, and it says so on page 16. G4 fails separately: the CCW flag is itself a claims-derived algorithm, so scoring a claims rule against it measures the distance between two algorithms, not the distance from either one to the patient. And G5 fails for the reason that matters most in 2026 — **ICD-9-CM was retired for US claims on 1 October 2015**, so nothing built here transfers to a claim submitted since.
 
-**The current ICD-10 release is the dangerous one.** It looks the most modern and the most complete — it even ships the carrier (physician office) claims DE-SynPUF omits. And it fails everything:
+That last point is the whole reason to look at both files. The previous generation is where most published work in this space still sits.
 
-- **G1 at 99.6%**, which is a ceiling failure rather than a floor one. Code `E1121` appears 1,078,616 times across 2,569 beneficiaries — roughly 420 claims each carrying the identical code. That isn't a clinician re-documenting a condition, it's the RIF exporter stamping the diagnosis onto nearly every claim.
-- **G2 by absence.** The release ships the MBSF *Base* segment: 185 columns of enrollment, entitlement, plan and dual-status detail, and not one chronic-condition indicator. There is no standard in the file. Sensitivity isn't uncertain here, it's undefined.
-- **G3** because CMS states these files have "very limited inferential research value and should not be used draw conclusions about Medicare beneficiaries."
+## What the definitions cost
 
-Saturation has a visible consequence. On this dataset the five definitions **collapse**: any-single-claim and two-outpatient differ by 65 people out of 8,671 (98% overlap), and narrowing the code list changes the cohort by **exactly zero**. CMS explains why in its own guide — the synthetic data "will typically only use one code for diabetes while the real data might have dozens of different diabetes codes indicating various stages of disease."
+Five defensible definitions over the same population, same window, only the rule changing.
 
-So the newest file teaches that the definition doesn't matter. On DE-SynPUF, the same five definitions move 26,786 people.
+**Present file, FY2022** — 8,671 beneficiaries:
 
-## What the definitions cost, where it can still be measured
+| definition | selected | share |
+|---|---:|---:|
+| Any single claim carrying the code | 3,117 | 35.9% |
+| **CCW official** | 2,612 | 30.1% |
+| CCW rule, narrowed code list | 2,609 | 30.1% |
+| Outpatient claims only | 2,569 | 29.6% |
+| Inpatient claims only | 791 | 9.1% |
 
-Five defensible definitions over 114,538 DE-SynPUF beneficiaries — same claims, same two-year window, only the rule changes.
+**3.94×** between widest and narrowest; **2,326 people** sit in one list and not the other.
+
+**Previous file, 2008–2009** — 114,538 beneficiaries:
 
 | definition | selected | share |
 |---|---:|---:|
@@ -106,7 +127,7 @@ Suppressing accuracy doesn't leave you with nothing. Two definitions run over th
 
 - **2.48× / 3.38×** spread between widest and narrowest definition on the current and older file
 - **26,786** people whose status flips between two defensible rules — nameable, samplable, and the right input to a twenty-chart review by an actual clinician
-- **0 of 3** public datasets that can support a published sensitivity figure. If you need one, you need chart review. There is no free substitute, and that is the useful thing to know before you spend a month building on one of these.
+- **0 of 2** public datasets that can support a published sensitivity figure. If you need one, you need chart review. There is no free substitute, and knowing that before you spend a month building on one of them is the point.
 
 ## Use it on your own data
 
@@ -184,18 +205,21 @@ Two transforms in silver are worth calling out because both fail silently. "Diag
 
 **This is not a validity study, and that's the finding rather than a caveat.** No number in this repository estimates how well a phenotype performs on real patients. That measurement requires either chart review or a dataset that passes all four gates, and I have neither.
 
-The claim I *am* making is narrow and checkable: these three public datasets cannot support phenotype validation, for reasons their own publishers document, and the gates that detect this are worth running before you publish a sensitivity figure.
+The claim I *am* making is narrow and checkable: neither of these public datasets can support phenotype validation, for reasons their own publishers document, and the gates that detect this are worth running before you publish a sensitivity figure. The control is a generated extract built to pass — it demonstrates the checker discriminates and claims nothing about medicine.
 
 Other limits: carrier claims aren't published at the DE-SynPUF path used here, so on that dataset the Part B arm sees institutional outpatient claims only. One condition, diabetes, is implemented; the gates are condition-agnostic but only the diabetes code sets ship. The G1 band (10–90%) is a judgement call, not a derived threshold — the failures here are at 0.0% and 99.6%, far enough from the edges that the exact cut doesn't decide them, but a dataset landing near 90% would deserve an argument rather than a verdict. G5 checks that a pin exists and covers the period; it does not yet resolve a code set *per fiscal year* across a multi-year window, which is the correct fix for the straddling problem it reports.
 
-I got four things wrong while building this, and all four are in the git history. I first measured G1 as set-level recurrence, which is flattered by complications that onset on different dates, and reported Synthea passing at 66.7% when same-code re-assertion is 0.0%. I wrote G1 as a one-sided floor check, which would have passed the modern dataset at 99.6% — the ceiling failure is the whole reason that dataset is interesting, and I'd have missed it. I built the whole thing on ICD-9 data from 2008 before asking whether the codes were still current; they were not, and E11.A is the reason G5 exists. And I started with a hypothesis that Medicare Advantage enrollment would explain who gets missed: 27.7% HMO among found versus 26.3% among missed. No signal. It isn't in the results because it isn't there.
+Four things I got wrong, all in the git history. I measured G1 as set-level recurrence at first, which is flattered by complications that onset on different dates. I wrote G1 as a one-sided floor check, which would have waved through a saturated dataset. I built the whole thing on ICD-9 data from 2008 before asking whether the codes were still current — they were not, and E11.A is why G5 exists. And **I measured recurrence across an eight-year extract and reported 98% as a property of the data**; at the correct one-year grain it is 83%, and the gate passes. That last one is in the results as its own row rather than quietly corrected, because a checker that only ever fails is a checker you cannot trust.
+
+I also started with a hypothesis that Medicare Advantage enrollment would explain who gets missed: 27.7% HMO among found versus 26.3% among missed. No signal. It isn't in the results because it isn't there.
 
 ## Data and sources
 
 - **CMS Synthetic Medicare Enrollment, Fee-for-Service Claims, and Prescription Drug Event** (2015–2023, ICD-10) — public, no DUA · [collection](https://data.cms.gov/collection/synthetic-medicare-enrollment-fee-for-service-claims-and-prescription-drug-event) · [user guide](https://data.cms.gov/sites/default/files/2023-05/d51e1218-68c3-4c7c-9598-0b81f22fe903/User%20Guide%20-%20CMS%20Synthetic%20RIF%20Files%20May%202023_AM508_v2.pdf)
 - **CMS 2008–2010 Data Entrepreneurs' Synthetic Public Use File (DE-SynPUF)**, Sample 1 — public domain · [download](https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files) · [user manual](https://www.cms.gov/Research-Statistics-Data-and-Systems/Downloadable-Public-Use-Files/SynPUFs/Downloads/SynPUF_DUG.pdf)
-- **Synthea** synthetic patient records — MITRE, Apache 2.0 · [project](https://synthetichealth.github.io/synthea/)
 - **CMS Chronic Conditions Data Warehouse** chronic-condition algorithms · [reference list](https://www2.ccwdata.org/documents/10280/19139421/ccw-chronic-condition-algorithms.pdf)
+
+- **ICD-10-CM code descriptions**, FY2022 and FY2026 — CMS · [ICD-10 files](https://www.cms.gov/medicare/coding-billing/icd-10-codes)
 
 Synthetic data throughout. No patient information of any kind is in this repository.
 

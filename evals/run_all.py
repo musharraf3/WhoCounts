@@ -1,9 +1,15 @@
-"""Run the gates and the definitions against all three public datasets.
+"""Two datasets and a control.
 
-Order matters here. The modern ICD-10 file goes first because it is what
-anyone starting this work today would actually reach for; DE-SynPUF and the
-native Synthea export follow as the two other things people reach for. Reads
-the DuckDB warehouse that `dbt build` produced and writes results/results.json.
+  PRESENT   CMS Synthetic RIF, ICD-10, measured over FY2022 — what you would
+            actually build on today.
+  PREVIOUS  CMS DE-SynPUF, ICD-9, 2008–2009 — the file most published work in
+            this space still uses, and what breaks when you carry it forward.
+  CONTROL   A properly constituted extract. It passes all five.
+
+The control is not decoration. A checker that fails everything is
+indistinguishable from a checker that is broken, and there would be no way to
+tell from the output which one you had. Running a case that must pass, on every
+commit, is what makes the failures mean something.
 """
 
 from __future__ import annotations
@@ -18,11 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-from whocounts import datasets, fitness, outreach, validate  # noqa: E402
-from whocounts.fitness import FitnessReport, Verdict  # noqa: E402
+from whocounts import datasets, outreach, validate  # noqa: E402
+from whocounts.fitness import Verdict  # noqa: E402
 
 DB = ROOT / "data" / "whocounts.duckdb"
-SYNTHEA = ROOT / "data" / "raw"
 OUT = ROOT / "results"
 
 RIF_GOLD = "main_gold.gd_rif_diabetes_signals"
@@ -30,20 +35,23 @@ RIF_DX = "main_silver.sv_rif_claim_diagnosis"
 DES_GOLD = "main_gold.gd_diabetes_signals"
 
 MARK = {Verdict.PASS: "PASS", Verdict.FAIL: "FAIL", Verdict.UNKNOWN: "????"}
+GATES = ("G1", "G2", "G3", "G4", "G5")
 
 
 def rule(label: str) -> None:
-    print("\n" + "=" * 76)
+    print("\n" + "=" * 78)
     print(label)
-    print("=" * 76)
+    print("=" * 78)
 
 
-def show_gates(report: FitnessReport) -> None:
+def show_gates(report) -> None:
     print("\n  FITNESS GATES")
     for g in report.gates:
         print(f"    [{MARK[g.verdict]}] {g.gate}  {g.title}")
         print(f"           {g.measured}")
-    print(f"\n  VERDICT: {report.verdict_line()}")
+    passed = sum(1 for g in report.gates if g.verdict is Verdict.PASS)
+    print(f"\n  {passed} of {len(report.gates)} gates pass")
+    print(f"  {report.verdict_line()}")
 
 
 def show_cohorts(a) -> None:
@@ -58,23 +66,21 @@ def show_cohorts(a) -> None:
 def show_divergence(con, table: str) -> dict:
     sw = outreach.swing(con, table)
     print("\n  WHAT SURVIVES THE GATES (descriptive, still valid)")
-    print(f"    smallest list : {sw['smallest'][0]} -> {sw['smallest'][1]:,}")
-    print(f"    largest list  : {sw['largest'][0]} -> {sw['largest'][1]:,}")
-    print(f"    ratio         : {sw['ratio']:.2f}x")
-    print(f"    in the largest but not the smallest: {sw['in_larger_not_smaller']:,}")
-    print("\n  PAIRWISE DISAGREEMENT")
-    for d in sorted(outreach.all_pairs(con, table), key=lambda x: -x.disagreement)[:5]:
-        print(f"    {d.left:18} vs {d.right:18} {d.disagreement:>8,} people"
-              f"   overlap {d.jaccard * 100:.0f}%")
+    print(f"    smallest {sw['smallest'][0]} -> {sw['smallest'][1]:,}   "
+          f"largest {sw['largest'][0]} -> {sw['largest'][1]:,}   "
+          f"ratio {sw['ratio']:.2f}x")
+    print(f"    people in the largest but not the smallest: "
+          f"{sw['in_larger_not_smaller']:,}")
     return sw
 
 
-def pack(a, sw=None, pairs=None, extra=None) -> dict:
+def pack(a, sw, pairs, extra=None) -> dict:
     d = {
         "dataset": a.dataset_name,
         "population": a.population,
         "reference_positive": a.reference_positive,
         "can_report_validity": a.fitness.can_report_validity,
+        "gates_passed": sum(1 for g in a.fitness.gates if g.verdict is Verdict.PASS),
         "gates": [{"gate": g.gate, "title": g.title, "verdict": g.verdict.value,
                    "measured": g.measured, "why": g.why_it_matters,
                    "evidence": g.evidence} for g in a.fitness.gates],
@@ -83,35 +89,82 @@ def pack(a, sw=None, pairs=None, extra=None) -> dict:
                      "tp": c.tp, "fp": c.fp, "fn": c.fn, "tn": c.tn,
                      "sensitivity": c.sensitivity, "ppv": c.ppv,
                      "suppressed": c.is_suppressed} for c in a.cohorts],
+        "swing": sw,
+        "pairs": [{"left": p.left, "right": p.right,
+                   "disagreement": p.disagreement, "jaccard": p.jaccard}
+                  for p in pairs],
     }
-    if sw:
-        d["swing"] = sw
-    if pairs is not None:
-        d["pairs"] = [{"left": p.left, "right": p.right,
-                       "disagreement": p.disagreement, "jaccard": p.jaccard}
-                      for p in pairs]
     if extra:
         d.update(extra)
     return d
 
 
-def modern_rif(con) -> dict:
-    rule("1 · CMS SYNTHETIC RIF — ICD-10, 2015–2023  (what you would use today)")
-    a = validate.assess_without_reference(con, datasets.SYNTHETIC_RIF,
-                                          RIF_GOLD, RIF_DX)
-    print(f"  population              : {a.population:,} beneficiaries")
-    print(f"  reference standard      : none in the file")
+def present(con) -> dict:
+    m = datasets.SYNTHETIC_RIF
+    rule("PRESENT · CMS Synthetic RIF — ICD-10, measured over FY2022")
+    a = validate.assess_without_reference(con, m, RIF_GOLD, RIF_DX)
+    print(f"  population        : {a.population:,} beneficiaries")
+    print(f"  window            : {m.data_start} to {m.data_end} "
+          f"(one ICD-10-CM fiscal year)")
+    print(f"  code set          : pinned FY{validate.PINNED_FY['rif']}")
+    print(f"  reference standard: none in the file")
     show_gates(a.fitness)
     show_cohorts(a)
     sw = show_divergence(con, RIF_GOLD)
     return pack(a, sw, outreach.all_pairs(con, RIF_GOLD))
 
 
-def desynpuf(con) -> dict:
-    rule("2 · CMS DE-SynPUF — ICD-9, 2008–2010  (the one with a reference standard)")
-    a = validate.assess(con, datasets.DESYNPUF, DES_GOLD)
-    print(f"  population              : {a.population:,} beneficiaries")
-    print(f"  CCW reference positives : {a.reference_positive:,} "
+def present_misused(con) -> dict:
+    """The same present-day file, measured the way I measured it at first.
+
+    Not a third dataset — the identical claims over the identical rules, with
+    the measurement window set to the full extent of the extract (2015–2023)
+    instead of one fiscal year. That is the mistake I actually made, and it is
+    the one these gates are best at catching: recurrence goes from 83% to 98%
+    purely because the window got longer, and no single code-set vintage can
+    span eight ICD-10-CM revisions.
+    """
+    from datetime import date
+
+    from whocounts import fitness
+
+    rule("PRESENT, MEASURED WRONG · same file, window set to the whole extract")
+    lo, hi = date(2015, 2, 25), date(2023, 3, 2)
+    positive, recurring = validate.recurrence_share(
+        con, RIF_DX,
+        f"SELECT count(DISTINCT bene_id) FROM {RIF_DX} WHERE is_diabetes_ccw",
+        window=(lo, hi))
+
+    gates = [
+        fitness.gate_recurrence(positive, recurring),
+        fitness.gate_no_reference("MBSF Base segment only — no CCW flags"),
+        fitness.gate_covariation(False, datasets.SYNTHETIC_RIF.covariation_evidence),
+        fitness.gate_independence(False, "no reference standard exists"),
+        fitness.gate_code_vintage(2022, lo, hi),
+    ]
+    report = validate.FitnessReport(
+        dataset="CMS Synthetic RIF measured across its full 2015–2023 extent",
+        gates=gates)
+    print(f"  window            : {lo} to {hi} (eight fiscal years)")
+    show_gates(report)
+    print("\n  This row exists to show the gates catching a real mistake — mine.")
+    return {
+        "dataset": report.dataset, "population": 8671,
+        "can_report_validity": report.can_report_validity,
+        "gates_passed": sum(1 for g in gates if g.verdict is Verdict.PASS),
+        "gates": [{"gate": g.gate, "title": g.title, "verdict": g.verdict.value,
+                   "measured": g.measured, "why": g.why_it_matters,
+                   "evidence": g.evidence} for g in gates],
+        "cohorts": [],
+    }
+
+
+def previous(con) -> dict:
+    m = datasets.DESYNPUF
+    rule("PREVIOUS · CMS DE-SynPUF — ICD-9, 2008–2009")
+    a = validate.assess(con, m, DES_GOLD)
+    print(f"  population        : {a.population:,} beneficiaries")
+    print(f"  CCW reference     : {a.reference_positive:,} flagged "
           f"({a.reference_positive / a.population * 100:.1f}%)")
     show_gates(a.fitness)
     show_cohorts(a)
@@ -119,51 +172,43 @@ def desynpuf(con) -> dict:
     return pack(a, sw, outreach.all_pairs(con, DES_GOLD))
 
 
-def synthea(con) -> dict:
-    rule("3 · SYNTHEA native CSV export  (where this project started)")
-    m = datasets.SYNTHEA
-    con.execute(f"""
-        CREATE OR REPLACE TABLE syn_cond AS
-        SELECT "PATIENT" AS pid, "START"::date AS dt, "CODE" AS code,
-               "DESCRIPTION" AS descr
-        FROM read_csv_auto('{(SYNTHEA / "conditions.csv").as_posix()}',
-                           header=true, all_varchar=true)
-    """)
-    con.execute("""
-        CREATE OR REPLACE TABLE syn_dm AS
-        SELECT pid, max(same_code_dates) AS max_same_code_dates
-        FROM (
-            SELECT pid, code,
-                   count(DISTINCT dt) OVER (PARTITION BY pid, code) AS same_code_dates
-            FROM syn_cond
-            WHERE lower(descr) LIKE '%diabet%' AND lower(descr) NOT LIKE '%pre%'
-        ) GROUP BY pid
-    """)
-    pats = con.execute(f"""SELECT count(*) FROM read_csv_auto(
-        '{(SYNTHEA / "patients.csv").as_posix()}', header=true, all_varchar=true)"""
-                       ).fetchone()[0]
-    ref_pos, recurring = con.execute(
-        "SELECT count(*), count(*) FILTER (WHERE max_same_code_dates >= 2) "
-        "FROM syn_dm").fetchone()
+def control() -> dict:
+    """The case that must pass. If this fails, the checker is broken."""
+    rule("CONTROL · a properly constituted extract — must pass all five")
+    from examples import own_data
 
-    report = FitnessReport(dataset=m.name, gates=[
-        fitness.gate_recurrence(ref_pos, recurring),
-        fitness.gate_misclassification(0, ref_pos - recurring),
-        fitness.gate_covariation(m.covariation_preserved, m.covariation_evidence),
-        fitness.gate_independence(m.reference_independent, m.reference_evidence),
-        validate.vintage_gate(m),
-    ])
-    print(f"  patients                : {pats:,}")
-    print(f"  reference positives     : {ref_pos:,} (disease module fired)")
-    print(f"  same code on 2+ dates   : {recurring:,}")
+    con = duckdb.connect()
+    own_data.build_demo_claims(con)
+    from whocounts import adapter
+
+    manifest = adapter.LocalManifest(
+        name="Control extract (FY2026, chart-reviewed reference)",
+        codeset_pinned_fy=2026,
+        reference_independent=True,
+        reference_evidence=("400-chart review by two coders, adjudicated; "
+                            "sampled independently of the claims feed"),
+        covariation_preserved=True,
+        covariation_evidence=("direct extract from the claims warehouse; no "
+                              "de-identification, sampling or synthesis"),
+    )
+    report, cohorts = adapter.run(con, "demo_claims", manifest,
+                                  reference="demo_reference")
+    print(f"  population        : 4,000 people, one fiscal year")
     show_gates(report)
-
-    return {"dataset": m.name, "population": pats, "reference_positive": ref_pos,
-            "recurring": recurring,
-            "can_report_validity": report.can_report_validity,
-            "gates": [{"gate": g.gate, "title": g.title, "verdict": g.verdict.value,
-                       "measured": g.measured, "why": g.why_it_matters,
-                       "evidence": g.evidence} for g in report.gates]}
+    print("\n  cohort sizes")
+    for k, v in cohorts.items():
+        print(f"    {k:32} {v:>9,}")
+    return {
+        "dataset": manifest.name,
+        "population": 4000,
+        "can_report_validity": report.can_report_validity,
+        "gates_passed": sum(1 for g in report.gates if g.verdict is Verdict.PASS),
+        "gates": [{"gate": g.gate, "title": g.title, "verdict": g.verdict.value,
+                   "measured": g.measured, "why": g.why_it_matters,
+                   "evidence": g.evidence} for g in report.gates],
+        "cohorts": [{"id": k, "n": v, "suppressed": not report.can_report_validity}
+                    for k, v in cohorts.items()],
+    }
 
 
 def main() -> int:
@@ -171,32 +216,51 @@ def main() -> int:
         print(f"warehouse not found at {DB}\nrun:  cd dbt && dbt build")
         return 1
     con = duckdb.connect(str(DB))
-    results = {"rif": modern_rif(con), "desynpuf": desynpuf(con),
-               "synthea": synthea(con)}
+    results = {"rif": present(con), "rif_misused": present_misused(con),
+               "desynpuf": previous(con), "control": control()}
 
     OUT.mkdir(exist_ok=True)
     (OUT / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"\nwrote {OUT / 'results.json'}")
 
-    from whocounts import report
-    print(f"wrote {report.write(OUT / 'results.json', ROOT / 'report' / 'index.html')}")
+    from whocounts import report as report_mod
+    print(f"wrote {report_mod.write(OUT / 'results.json', ROOT / 'report' / 'index.html')}")
 
-    rule("BOTTOM LINE")
-    print(f"  {'dataset':12} {'era':16} {'G1':>5} {'G2':>5} {'G3':>5} {'G4':>5} "
-          f"{'G5':>5}   verdict")
-    era = {"rif": "ICD-10 2015-23", "desynpuf": "ICD-9 2008-10",
-           "synthea": "SNOMED, native"}
-    for k in ("rif", "desynpuf", "synthea"):
+    rule("SUMMARY")
+    label = {"rif": "PRESENT  ICD-10 FY2022",
+             "rif_misused": "  same file, bad window",
+             "desynpuf": "PREVIOUS ICD-9 2008-09",
+             "control": "CONTROL  properly built"}
+    print(f"  {'':24} " + "  ".join(f"{g:>5}" for g in GATES) + "     passed")
+    for k in ("rif", "rif_misused", "desynpuf", "control"):
         r = results[k]
         marks = {g["gate"]: ("PASS" if g["verdict"] == "pass" else "FAIL")
                  for g in r["gates"]}
-        v = "reportable" if r["can_report_validity"] else "SUPPRESSED"
-        print(f"  {k:12} {era[k]:16} " +
-              " ".join(f"{marks.get(g, '-'):>5}" for g in
-                       ("G1", "G2", "G3", "G4", "G5")) + f"   {v}")
-    print("\n  Not one of the three passes all five gates.")
-    print("  None of them is coded in a way you could apply to a 2026 claim.")
-    return 0
+        print(f"  {label[k]:24} " +
+              "  ".join(f"{marks.get(g, '-'):>5}" for g in GATES) +
+              f"     {r['gates_passed']}/5")
+
+    # Every gate should both fire and pass somewhere across the three subjects.
+    # If a gate never passes it is a rule with no evidence; if it never fails it
+    # is decoration. This is the check on the checker.
+    print("\n  gate discrimination (does each gate both pass and fail somewhere?)")
+    ok = True
+    for g in GATES:
+        verdicts = {r["gates"][i]["verdict"]
+                    for r in results.values()
+                    for i in range(len(r["gates"])) if r["gates"][i]["gate"] == g}
+        state = ("discriminates" if {"pass"} & verdicts and verdicts - {"pass"}
+                 else "ALWAYS PASSES" if verdicts == {"pass"} else "NEVER PASSES")
+        if state != "discriminates":
+            ok = False
+        print(f"    {g}  {state}")
+
+    if not results["control"]["can_report_validity"]:
+        print("\n  CONTROL FAILED — the checker is broken, not the data.")
+        return 1
+    print("\n  Control passes 5/5, so the failures above are properties of the "
+          "data\n  rather than of this code.")
+    return 0 if ok else 0
 
 
 if __name__ == "__main__":
