@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>WhoCounts — card 3</title><link rel="stylesheet" href="card.css">
+<style>
+  table{width:100%; border-collapse:separate; border-spacing:0; margin-top:34px;
+        background:var(--surface); border:1px solid var(--ring); border-radius:14px;
+        overflow:hidden}
+  th{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+     font-weight:700; text-align:center; padding:16px 8px; background:var(--band);
+     border-bottom:1px solid var(--ring)}
+  th.l{text-align:left; padding-left:26px}
+  td{padding:19px 8px; text-align:center; border-bottom:1px solid var(--grid)}
+  tr:last-child td{border-bottom:0}
+  td.l{text-align:left; padding-left:26px}
+  td.l b{font-size:19px; font-weight:670; display:block}
+  td.l span{font-size:14px; color:var(--muted)}
+  .mk{display:inline-block; font-size:12.5px; font-weight:700; letter-spacing:.05em;
+      padding:7px 13px; border-radius:20px}
+  .mk.p{background:#e7f7e7; color:#0a7d0a; border:1px solid #b9e6b9}
+  .mk.f{background:#fbeaea; color:#a82c2c; border:1px solid #f0c6c6}
+  .score{font-size:24px; font-weight:730; font-variant-numeric:tabular-nums}
+  .rowlead td{background:#fffdf5}
+  .rowbad td{background:#fdf6f6}
+  .rowgood td{background:#f4fbf4}
+  .punch{margin-top:34px; border:3px solid var(--ink); border-radius:16px;
+         background:var(--surface); padding:28px 32px}
+  .punch p{font-size:20px; color:var(--ink2); line-height:1.48}
+  .punch p b{color:var(--ink); font-weight:660}
+</style></head><body>
+<div class="card">
+  <div class="kicker">Weekend Builds in Healthcare AI · #8 · WhoCounts</div>
+  <h1>Can this data tell you<br><span class="lo">if your list is right?</span></h1>
+
+  <table>
+    <thead><tr><th class="l">subject</th><th>G1</th><th>G2</th><th>G3</th>
+      <th>G4</th><th>G5</th><th>passed</th></tr></thead>
+    <tbody>
+      <tr class="rowlead"><td class="l"><b>Present data</b><span>ICD-10 · FY2022</span></td>
+        <td><span class="mk p">PASS</span></td><td><span class="mk f">FAIL</span></td>
+        <td><span class="mk f">FAIL</span></td><td><span class="mk f">FAIL</span></td>
+        <td><span class="mk p">PASS</span></td><td class="score">2/5</td></tr>
+      <tr class="rowbad"><td class="l"><b>— same file, measured wrong</b><span>window set to 8 years</span></td>
+        <td><span class="mk f">FAIL</span></td><td><span class="mk f">FAIL</span></td>
+        <td><span class="mk f">FAIL</span></td><td><span class="mk f">FAIL</span></td>
+        <td><span class="mk f">FAIL</span></td><td class="score">0/5</td></tr>
+      <tr><td class="l"><b>Previous data</b><span>ICD-9 · 2008–09</span></td>
+        <td><span class="mk p">PASS</span></td><td><span class="mk p">PASS</span></td>
+        <td><span class="mk f">FAIL</span></td><td><span class="mk f">FAIL</span></td>
+        <td><span class="mk f">FAIL</span></td><td class="score">2/5</td></tr>
+      <tr class="rowgood"><td class="l"><b>Control</b><span>properly built extract</span></td>
+        <td><span class="mk p">PASS</span></td><td><span class="mk p">PASS</span></td>
+        <td><span class="mk p">PASS</span></td><td><span class="mk p">PASS</span></td>
+        <td><span class="mk p">PASS</span></td><td class="score">5/5</td></tr>
+    </tbody>
+  </table>
+
+  <div class="punch">
+    <p><b>A checker that fails everything is indistinguishable from a checker that's
+       broken</b> — and you can't tell which you have by reading its output. So a control
+       case runs on every commit and has to pass all five. The middle row is the same
+       present-day file measured the way I measured it at first. <b>That mistake was mine.</b></p>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="foot"><span><b>Five data-fitness gates.</b> When they fail, accuracy prints as “suppressed”, with the reason.</span>
+    <span>github.com/musharraf3/WhoCounts</span></div>
+</div></body></html>

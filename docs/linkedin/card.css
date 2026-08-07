@@ -1,0 +1,32 @@
+:root{
+  --surface:#fcfcfb; --plane:#f9f9f7;
+  --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --rule:#c3c2b7; --ring:rgba(11,11,11,.10);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+  --good:#0ca30c; --crit:#d03b3b; --band:#f2f1ec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  width:1200px; height:1200px; background:var(--plane); color:var(--ink);
+  font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+/* Content is optically centred and the footer pinned, so a card with less in it
+   does not end up as a block of text floating above 300px of nothing. */
+.card{padding:56px 60px 110px; height:1200px; display:flex; flex-direction:column;
+      justify-content:center; position:relative}
+.card > .kicker{position:absolute; top:56px; left:60px}
+.kicker{font-size:13px; letter-spacing:.15em; text-transform:uppercase;
+        color:var(--muted); font-weight:700}
+h1{font-size:52px; line-height:1.06; letter-spacing:-.025em; margin:16px 0 0; font-weight:730}
+h1 .lo{color:var(--ink2); font-weight:600}
+.sub{font-size:22px; color:var(--ink2); line-height:1.42; margin-top:18px}
+.sub b{color:var(--ink); font-weight:640}
+.spacer{display:none}
+.foot{position:absolute; left:60px; right:60px; bottom:48px;
+      border-top:1px solid var(--rule); padding-top:16px; display:flex;
+      justify-content:space-between; align-items:baseline;
+      font-size:14px; color:var(--muted)}
+.foot b{color:var(--ink2); font-weight:640}
+code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+     background:var(--band); padding:3px 8px; border-radius:5px; font-size:.9em}

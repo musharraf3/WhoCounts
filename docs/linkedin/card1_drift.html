@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>WhoCounts — card 1</title><link rel="stylesheet" href="card.css">
+<style>
+  .codebox{margin-top:40px; border:3px solid var(--s2); border-radius:16px;
+           background:var(--surface); padding:38px 42px; text-align:center}
+  .code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+        font-size:88px; font-weight:700; letter-spacing:-.03em; line-height:1;
+        background:none; padding:0}
+  .desc{font-size:23px; color:var(--ink2); margin-top:16px; line-height:1.35}
+  .desc b{color:var(--ink); font-weight:650}
+  .eff{font-size:16px; color:var(--s2); font-weight:700; margin-top:14px;
+       letter-spacing:.04em; text-transform:uppercase}
+  .sql{margin-top:36px; background:var(--ink); color:#f2f1ec; border-radius:12px;
+       padding:24px 28px; font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+       font-size:20px; line-height:1.6}
+  .sql .k{color:#86b6ef}
+  .sql .m{color:#eda100}
+  .then{font-size:21px; line-height:1.5; margin-top:30px; color:var(--ink2)}
+  .then b{color:var(--ink); font-weight:660}
+  .cumul{margin-top:28px; border-top:1px dashed var(--grid); padding-top:26px;
+         display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:center}
+  .cnum{font-size:64px; font-weight:730; letter-spacing:-.03em; line-height:1;
+        color:var(--s2); font-variant-numeric:tabular-nums}
+  .cumul p{font-size:19px; color:var(--ink2); line-height:1.45}
+  .cumul p b{color:var(--ink); font-weight:650}
+</style></head><body>
+<div class="card">
+  <div class="kicker">Weekend Builds in Healthcare AI · #8 · WhoCounts</div>
+  <h1>One code was added.<br><span class="lo">Your patient list changed.</span></h1>
+
+  <div class="codebox">
+    <div class="code">E11.A</div>
+    <div class="desc">Type 2 diabetes mellitus without complications,<br><b>in remission</b></div>
+    <div class="eff">added 1 October 2025 · ICD-10-CM FY2026</div>
+  </div>
+
+  <div class="sql"><span class="k">WHERE</span> diagnosis_code <span class="k">LIKE</span> <span class="m">'E11%'</span></div>
+
+  <p class="then">That pattern matches <code>E11A</code>. So on 1 October, every cohort
+     built on it <b>began counting patients in remission as active diabetics</b> —
+     and no code review caught it, because no code changed.</p>
+
+  <div class="cumul">
+    <div class="cnum">+4</div>
+    <p>And it accumulates. A diabetes code list frozen in <b>FY2022</b> — which is what a lot
+       of production SQL actually is — is missing <b>four</b> codes today: three
+       presymptomatic type 1 stages, plus remission.</p>
+  </div>
+  <div class="foot"><span><b>ICD-10-CM is republished every 1 October.</b> A code list is a dated artifact.</span>
+    <span>github.com/musharraf3/WhoCounts</span></div>
+</div></body></html>
