@@ -1,11 +1,12 @@
-# Public data is downloaded, never committed — it belongs to CMS and MITRE and
-# anyone can fetch the identical files with scripts/fetch_data.py.
+# Public data is downloaded, never committed — it belongs to CMS and anyone can
+# fetch the identical files with scripts/fetch_data.py. What IS committed is the
+# pinned diabetes code subset under codesets/, which is small enough to review.
 data/raw/
 data/rif/
 data/icd/
 data/*.duckdb
 data/*.pdf
-data/dug.txt
+data/*.txt
 
 # dbt
 dbt/target/

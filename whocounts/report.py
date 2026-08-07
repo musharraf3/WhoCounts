@@ -104,7 +104,7 @@ _ORDER = ("rif", "rif_misused", "desynpuf", "control")
 def _verdict_block(r: dict) -> str:
     cls = "ok" if r["can_report_validity"] else "bad"
     failed = [g["gate"] for g in r["gates"] if g["verdict"] != "pass"]
-    msg = ("All four gates pass — validity metrics may be reported."
+    msg = (f"All {len(r['gates'])} gates pass — validity metrics may be reported."
            if r["can_report_validity"] else
            f"Validity metrics suppressed. Failed gates: {', '.join(failed)}. "
            f"Descriptive counts remain valid.")
@@ -177,8 +177,7 @@ code.</p></div>
 
 <footer>
 Data: CMS Synthetic Medicare Enrollment, FFS Claims and Part D Events, 2015–2023 ·
-CMS 2008–2010 DE-SynPUF Sample 1 · Synthea sample records (MITRE, Apache 2.0).
-All public, no data use agreement. Definitions: CMS Chronic Conditions Data
+CMS 2008–2010 DE-SynPUF Sample 1 (ICD-9). Both public, no data use agreement. Definitions: CMS Chronic Conditions Data
 Warehouse algorithms. Synthetic data throughout — no patient information of any kind.<br>
 <b>This is not a validity study.</b> No number here estimates how a phenotype performs
 on real patients; that is the finding rather than a caveat. Personal project, not

@@ -17,7 +17,7 @@ from whocounts.fitness import Verdict
 
 # --------------------------------------------------------------------- G1
 def test_g1_fails_at_the_floor():
-    """Synthea's case: a chronic code recorded once and never restated."""
+    """Floor case: a chronic code recorded once and never restated."""
     g = fitness.gate_recurrence(n_condition_positive=15, n_with_reasserted_code=0)
     assert g.verdict is Verdict.FAIL
     assert "below floor" in g.measured

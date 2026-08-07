@@ -41,9 +41,13 @@ jobs:
       - name: Re-pin code sets and verify they match what is committed
         run: |
           python scripts/pin_codesets.py
-          git diff --exit-code codesets/ \
-            || (echo "committed code sets differ from the CMS files — \
-                      CMS republished, or the pin is stale" && exit 1)
+          if ! git diff --quiet -- codesets/; then
+            echo "::error::Committed code sets differ from CMS's published files."
+            echo "Either CMS republished a fiscal year, or the pin is stale."
+            git diff --stat -- codesets/
+            exit 1
+          fi
+          echo "code sets match CMS"
 
       - name: Build warehouse and run data contracts
         working-directory: dbt

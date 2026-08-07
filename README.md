@@ -203,7 +203,7 @@ Two transforms in silver are worth calling out because both fail silently. "Diag
 
 ## Limits
 
-**This is not a validity study, and that's the finding rather than a caveat.** No number in this repository estimates how well a phenotype performs on real patients. That measurement requires either chart review or a dataset that passes all four gates, and I have neither.
+**This is not a validity study, and that's the finding rather than a caveat.** No number in this repository estimates how well a phenotype performs on real patients. That measurement requires either chart review or a dataset that passes all five gates, and I have neither.
 
 The claim I *am* making is narrow and checkable: neither of these public datasets can support phenotype validation, for reasons their own publishers document, and the gates that detect this are worth running before you publish a sensitivity figure. The control is a generated extract built to pass — it demonstrates the checker discriminates and claims nothing about medicine.
 
