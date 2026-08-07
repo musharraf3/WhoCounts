@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>WhoCounts — study sheet</title>
+<style>
+  :root{
+    --surface:#fcfcfb; --plane:#f9f9f7;
+    --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --rule:#c3c2b7; --ring:rgba(11,11,11,.10);
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s7:#4a3aa7;
+    --good:#0ca30c; --crit:#d03b3b; --band:#f2f1ec;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1720px; background:var(--plane); color:var(--ink);
+       font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .page{padding:42px 48px 38px}
+  code,.mono{font-family:var(--mono)}
+
+  header{border-bottom:3px solid var(--ink); padding-bottom:18px; margin-bottom:24px}
+  .kicker{font-size:12px; letter-spacing:.15em; text-transform:uppercase;
+          color:var(--muted); font-weight:700}
+  h1{font-size:42px; line-height:1.05; letter-spacing:-.022em; margin:7px 0 12px; font-weight:730}
+  h1 small{display:block; font-size:19px; font-weight:500; color:var(--ink2);
+           letter-spacing:0; margin-top:8px; line-height:1.42; max-width:1250px}
+
+  section{margin-bottom:26px}
+  .shead{display:flex; align-items:baseline; gap:12px; margin-bottom:12px}
+  .snum{font-size:11.5px; font-weight:700; color:var(--surface); background:var(--ink);
+        width:21px; height:21px; border-radius:50%; display:grid; place-items:center;
+        flex:0 0 auto; transform:translateY(2px)}
+  .shead h2{font-size:20px; letter-spacing:-.012em; font-weight:680}
+  .shead p{font-size:13.5px; color:var(--muted); margin-left:auto; text-align:right}
+
+  .card{background:var(--surface); border:1px solid var(--ring); border-radius:11px; padding:18px 20px}
+
+  /* --- mental model --- */
+  .model{display:grid; grid-template-columns:1.25fr 1fr; gap:18px}
+  .mm{background:var(--surface); border:2px solid var(--ink); border-radius:12px; padding:20px 24px}
+  .mm .q{font-size:19px; font-weight:660; line-height:1.35; margin-bottom:12px}
+  .mm p{font-size:14.5px; color:var(--ink2); line-height:1.55; margin-bottom:9px}
+  .mm p:last-child{margin-bottom:0}
+  .mm b{color:var(--ink); font-weight:650}
+  .rule{background:#fffdf5; border:2px solid var(--s4); border-radius:12px; padding:18px 22px}
+  .rule .t{font-size:11px; letter-spacing:.11em; text-transform:uppercase; color:#8a6100;
+           font-weight:700; margin-bottom:9px}
+  .rule .big{font-size:17px; font-weight:660; line-height:1.42; margin-bottom:10px}
+  .rule p{font-size:13.5px; color:var(--ink2); line-height:1.5}
+
+  /* --- pipeline --- */
+  .pipe{display:grid; grid-template-columns:repeat(6, 1fr); gap:0; align-items:stretch}
+  .stage{background:var(--surface); border:1px solid var(--ring); padding:14px 15px;
+         display:flex; flex-direction:column; position:relative; margin-right:16px; border-radius:9px}
+  .stage:last-child{margin-right:0}
+  .stage::after{content:"→"; position:absolute; right:-14px; top:50%; transform:translateY(-50%);
+                color:var(--rule); font-size:17px; z-index:2}
+  .stage:last-child::after{content:""}
+  .stage .lvl{font-size:9.5px; letter-spacing:.11em; text-transform:uppercase;
+              color:var(--muted); font-weight:700; margin-bottom:5px}
+  .stage h3{font-size:13.5px; font-weight:660; margin-bottom:5px; line-height:1.25}
+  .stage .path{font-family:var(--mono); font-size:10.5px; color:var(--s1);
+               line-height:1.5; word-break:break-all; margin-bottom:7px}
+  .stage p{font-size:11.5px; color:var(--ink2); line-height:1.4}
+  .stage.new{border:2px solid var(--ink); background:#fffdf5}
+  .stage.out{border:2px solid var(--good); background:#f4fbf4}
+  .stage.out .path{color:#0a7d0a}
+
+  /* --- gates table --- */
+  table{width:100%; border-collapse:separate; border-spacing:0; background:var(--surface);
+        border:1px solid var(--ring); border-radius:11px; overflow:hidden}
+  th{font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+     font-weight:700; text-align:left; padding:11px 13px; background:var(--band);
+     border-bottom:1px solid var(--ring); vertical-align:bottom}
+  td{padding:13px; border-bottom:1px solid var(--grid); vertical-align:top; font-size:12.8px;
+     line-height:1.45; color:var(--ink2)}
+  tr:last-child td{border-bottom:0}
+  td.g{font-weight:730; font-size:16px; color:var(--ink); width:38px}
+  td b{color:var(--ink); font-weight:650}
+  .chip{display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.06em;
+        text-transform:uppercase; padding:2px 7px; border-radius:20px; margin-top:5px}
+  .chip.calc{background:#eef4fd; border:1px solid #c9dcf7; color:#1c5cab}
+  .chip.decl{background:#f6f1fb; border:1px solid #ddd0ec; color:#4a3aa7}
+  td .m{font-family:var(--mono); font-size:11px; color:var(--ink); background:var(--band);
+        padding:2px 6px; border-radius:4px; display:inline-block; margin-top:4px}
+
+  /* --- decision flow --- */
+  .flow2{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+  .steps{display:grid; gap:9px}
+  .step{display:grid; grid-template-columns:26px 1fr; gap:12px; align-items:start;
+        background:var(--surface); border:1px solid var(--ring); border-radius:9px; padding:12px 14px}
+  .step .n{width:22px; height:22px; border-radius:50%; background:var(--band);
+           display:grid; place-items:center; font-size:11px; font-weight:700; color:var(--ink2)}
+  /* Only the step's own heading is a block; inline emphasis inside the body
+     paragraph must stay inline or it snaps onto its own line. */
+  .step > div > b:first-child{font-size:13.5px; display:block; margin-bottom:2px}
+  .step p b{color:var(--ink); font-weight:650}
+  .step code{font-size:11.5px; color:var(--s1)}
+  .step p{font-size:12px; color:var(--ink2); line-height:1.42}
+  .split{background:var(--surface); border:1px solid var(--ring); border-radius:11px; overflow:hidden}
+  .sh{padding:12px 18px; font-size:13.5px; font-weight:660; border-bottom:1px solid var(--ring)}
+  .sh.bad{background:#fbeaea; color:#8f2525}
+  .sh.ok{background:#e7f7e7; color:#0a5f0a}
+  .sb{padding:14px 18px}
+  .sb ul{list-style:none}
+  .sb li{font-size:12.5px; color:var(--ink2); line-height:1.5; padding-left:16px;
+         position:relative; margin-bottom:6px}
+  .sb li::before{content:"·"; position:absolute; left:4px; color:var(--muted); font-weight:700}
+  .sb li b{color:var(--ink); font-weight:640}
+
+  /* --- numbers --- */
+  .nums{display:grid; grid-template-columns:repeat(6,1fr); gap:12px}
+  .nc{background:var(--surface); border:1px solid var(--ring); border-left:4px solid var(--s1);
+      border-radius:9px; padding:13px 14px}
+  .nc b{font-size:23px; font-weight:730; letter-spacing:-.02em; display:block;
+        font-variant-numeric:tabular-nums; line-height:1.1}
+  .nc span{font-size:11.5px; color:var(--ink2); display:block; margin-top:5px; line-height:1.38}
+
+  /* --- vocab + interview --- */
+  .two{display:grid; grid-template-columns:1fr 1.05fr; gap:20px}
+  .vocab{display:grid; gap:0}
+  .v{display:grid; grid-template-columns:132px 1fr; gap:12px; padding:9px 0;
+     border-bottom:1px solid var(--grid); font-size:12.5px}
+  .v:last-child{border-bottom:0}
+  .v .term{font-weight:660; color:var(--ink)}
+  .v .def{color:var(--ink2); line-height:1.45}
+  .qa{margin-bottom:13px}
+  .qa:last-child{margin-bottom:0}
+  .qa .q{font-size:13.5px; font-weight:660; margin-bottom:4px; line-height:1.35}
+  .qa .a{font-size:12.5px; color:var(--ink2); line-height:1.48; padding-left:14px;
+         border-left:2px solid var(--s3)}
+  .qa .a b{color:var(--ink); font-weight:640}
+
+  footer{border-top:1px solid var(--rule); padding-top:14px; margin-top:6px;
+         font-size:11.5px; color:var(--muted); line-height:1.55}
+</style></head>
+<body><div class="page">
+
+<header>
+  <div class="kicker">Weekend Builds in Healthcare AI · #8 · study sheet</div>
+  <h1>WhoCounts
+    <small>Everything in this project exists to answer one question: <b>can this data support the
+    accuracy number I am about to publish?</b> Read this sheet top to bottom and you can rebuild
+    the argument, navigate the repo, and defend every figure in it.</small></h1>
+</header>
+
+<!-- 1 · MENTAL MODEL -->
+<section>
+  <div class="shead"><div class="snum">1</div><h2>The mental model</h2>
+    <p>If you remember nothing else, remember this box.</p></div>
+  <div class="model">
+    <div class="mm">
+      <div class="q">A cohort definition is a claim about people. An accuracy figure is a claim about the definition. WhoCounts checks whether you are entitled to the second one.</div>
+      <p><b>Layer 1 — deterministic.</b> SQL turns claims into cohorts. Five defensible
+         definitions of “member with diabetes” run over the same gold table, so the only thing
+         that differs between two cohorts is the rule, never the plumbing.</p>
+      <p><b>Layer 2 — the gates.</b> Before any validity metric is produced, five checks ask
+         whether the dataset can support one. Three are measured from the data; two can only be
+         read off the publisher’s documentation.</p>
+      <p><b>Layer 3 — the refusal.</b> If any gate fails, sensitivity, specificity and PPV come
+         back as <code>None</code> and the report prints <i>suppressed</i> plus the reason.
+         Descriptive counts still print, because those count rows in a file.</p>
+      <p style="color:var(--ink)"><b>No model call anywhere in the package.</b> Every figure is
+         SQL and Python, no API key, which is the right design when the whole argument is about
+         numbers you can defend.</p>
+    </div>
+    <div class="rule">
+      <div class="t">The design rule the project turns on</div>
+      <div class="big">A checker that fails everything is indistinguishable from a checker that
+        is broken — and you cannot tell which you have by reading its output.</div>
+      <p>So a <b>control</b> case, built to pass, runs on every commit and must clear all five
+         gates. The harness also asserts that every gate both fires and passes somewhere across
+         the subjects: a gate that never passes is a rule with no evidence behind it, and a gate
+         that never fails is decoration.</p>
+      <p style="margin-top:9px">This is the single most transferable idea in the build. It
+         applies to any validator, any rules engine, any test suite.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · PIPELINE -->
+<section>
+  <div class="shead"><div class="snum">2</div><h2>Data flow — with the actual paths</h2>
+    <p>Follow this to navigate the repo. Every box is a real file.</p></div>
+  <div class="pipe">
+    <div class="stage">
+      <div class="lvl">Source</div><h3>Two public CMS files</h3>
+      <div class="path">data/rif/ · data/raw/</div>
+      <p>Present: synthetic Medicare RIF, ICD-10, 2015–2023. Previous: DE-SynPUF, ICD-9, 2008–2010. Fetched by <span class="mono">scripts/fetch_data.py</span>, never committed.</p>
+    </div>
+    <div class="stage">
+      <div class="lvl">Bronze</div><h3>Land it untouched</h3>
+      <div class="path">dbt/models/bronze/</div>
+      <p>Views straight over the CSVs — pipe-delimited, <span class="mono">DD-MON-YYYY</span> dates, everything varchar. No casting, no renaming, no opinions.</p>
+    </div>
+    <div class="stage">
+      <div class="lvl">Silver</div><h3>Flatten &amp; type</h3>
+      <div class="path">dbt/models/silver/<br>macros/unpivot_*.sql</div>
+      <p>Up to 25 diagnosis columns per claim unpivoted to rows. Decodes CMS’s <span class="mono">1=yes, 2=no</span> flags. One row per claim per diagnosis position.</p>
+    </div>
+    <div class="stage">
+      <div class="lvl">Gold</div><h3>One row per member</h3>
+      <div class="path">dbt/models/gold/<br>gd_*_diabetes_signals</div>
+      <p>Every signal a phenotype needs, counted once: <span class="mono">ip_dx_days</span>, <span class="mono">pb_dx_days</span>, <span class="mono">any_dx_days</span>, narrow variants.</p>
+    </div>
+    <div class="stage new">
+      <div class="lvl">The contribution</div><h3>Gates + phenotypes</h3>
+      <div class="path">whocounts/fitness.py<br>whocounts/validate.py</div>
+      <p><span class="mono">assess()</span> runs the 5 rules and the 5 gates, then decides whether validity may be reported. Reads <span class="mono">icd.py</span> for vintages, <span class="mono">datasets.py</span> for manifests.</p>
+    </div>
+    <div class="stage out">
+      <div class="lvl">Output</div><h3>Gated result</h3>
+      <div class="path">results/results.json<br>report/index.html</div>
+      <p>Suppressed metrics shown as suppressed, never quietly omitted, each with the reason and the publisher’s own words.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · GATES -->
+<section>
+  <div class="shead"><div class="snum">3</div><h2>The five gates — what each one actually measures</h2>
+    <p>All in <span class="mono">whocounts/fitness.py</span>. Learn the middle two columns.</p></div>
+  <table>
+    <thead><tr><th></th><th style="width:200px">The question</th><th style="width:290px">How it is established</th>
+      <th style="width:210px">Fails when</th><th>Why that ends the argument</th></tr></thead>
+    <tbody>
+      <tr><td class="g">G1<span class="chip calc">computed</span></td>
+        <td><b>Does the same diagnosis code recur at a plausible rate?</b></td>
+        <td>Share of condition-positive people carrying the <b>identical code on 2+ distinct dates</b>, inside the measurement window.<span class="m">band 10% – 90%</span></td>
+        <td>Below the floor, or above the ceiling.</td>
+        <td>Below: “2+ claims” rules find nobody and it looks like a bad rule, not absent data. Above: every definition collapses onto the same cohort and the data teaches that the choice does not matter.</td></tr>
+      <tr><td class="g">G2<span class="chip calc">computed</span></td>
+        <td><b>Do the reference standard and the signal actually disagree?</b></td>
+        <td>False positives and false negatives against the reference, both must be non-zero. If no reference ships at all, a separate failure fires.<span class="m">gate_no_reference()</span></td>
+        <td>Zero FP, zero FN, or no reference exists.</td>
+        <td>Measuring how wrong a definition is needs the data to contain wrongness. With no disagreement, precision is 100% by construction. With no reference, sensitivity is <b>undefined</b>, not merely uncertain.</td></tr>
+      <tr><td class="g">G3<span class="chip decl">declared</span></td>
+        <td><b>Did the publisher preserve relationships between variables?</b></td>
+        <td>Read off the publisher’s manual and recorded once, with a verbatim quote, in <span class="mono">datasets.py</span>.<span class="m">not computable</span></td>
+        <td>Publisher says relationships were altered — or says nothing (UNKNOWN also blocks).</td>
+        <td>Validity is a claim about the relationship between a signal and a flag. If that was altered for disclosure control, you are measuring the synthesis, not medicine. <b>Nothing in the file reveals this.</b></td></tr>
+      <tr><td class="g">G4<span class="chip decl">declared</span></td>
+        <td><b>Is the reference standard independent of the signals being scored?</b></td>
+        <td>Also declared. Chart review by a human: independent. Another claims algorithm, a registry from the same feed, a vendor model: not.<span class="m">not computable</span></td>
+        <td>Reference is itself derived from the same claims.</td>
+        <td>Scoring a claims rule against a flag that is itself a claims rule measures the distance between two algorithms — not the distance from either one to the patient. Agreement is inflated by construction.</td></tr>
+      <tr><td class="g">G5<span class="chip calc">computed</span></td>
+        <td><b>Is the code set pinned to an ICD-10-CM vintage that covers the period?</b></td>
+        <td>Resolves the code set against CMS’s published FY files and compares the pin to the fiscal year(s) the data spans.<span class="m">whocounts/icd.py</span></td>
+        <td>Unpinned prefix pattern, stale pin, window straddling an October revision, or a non-ICD-10 code system.</td>
+        <td>ICD-10-CM is republished every 1 October, so an unpinned pattern silently changes membership with no edit. And any window over a year crosses a revision, so one vintage is wrong at one end.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 4 · DECISION LOGIC -->
+<section>
+  <div class="shead"><div class="snum">4</div><h2>What happens on a run</h2>
+    <p>The control flow in <span class="mono">validate.py</span>, and what survives a failure.</p></div>
+  <div class="flow2">
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><b>Run the five definitions</b>
+        <code>run_phenotypes()</code>
+        <p>Each rule is a predicate over the same gold table, so a gap between two cohorts is attributable to the rule and nothing else. Returns TP / FP / FN / TN per definition.</p></div></div>
+      <div class="step"><div class="n">2</div><div><b>Measure the gates</b>
+        <code>measure_gates()</code>
+        <p>G1, G2 and G5 from the warehouse and the code files; G3 and G4 read off the dataset manifest with their citations attached.</p></div></div>
+      <div class="step"><div class="n">3</div><div><b>Decide</b>
+        <code>FitnessReport.can_report_validity</code>
+        <p>True only if <b>every</b> gate passes. UNKNOWN counts as blocking — silence from a publisher is not reassurance.</p></div></div>
+      <div class="step"><div class="n">4</div><div><b>Emit</b>
+        <code>Assessment.cohorts</code>
+        <p>If allowed, fill sensitivity / specificity / PPV with Wilson intervals. If not, leave them <code>None</code> and attach the reason.</p></div></div>
+    </div>
+    <div style="display:grid; gap:14px">
+      <div class="split">
+        <div class="sh bad">When a gate fails — SUPPRESSED</div>
+        <div class="sb"><ul>
+          <li><b>Not printed:</b> sensitivity, specificity, PPV, confidence intervals — anything that is a claim about how well the definition finds real patients.</li>
+          <li><b>Still printed:</b> cohort sizes, the confusion counts themselves, pairwise divergence between definitions. These count rows in a file and stay factual.</li>
+          <li>The distinction is the whole design: <b>a count is an observation, a validity metric is an inference.</b> Only the inference needs the data to be fit.</li>
+        </ul></div>
+      </div>
+      <div class="split">
+        <div class="sh ok">Bring your own data — <span class="mono" style="font-weight:400">whocounts check</span></div>
+        <div class="sb"><ul>
+          <li>Six columns in: <span class="mono">person_id, claim_id, claim_date, source, part, dx_code</span>, plus an optional reference of <span class="mono">person_id, has_condition</span>.</li>
+          <li>You supply the two declared gates as flags — <span class="mono">--reference-independent</span> and <span class="mono">--covariation</span>. Omit the second and it reports <i>not established</i> rather than guessing in your favour.</li>
+          <li><b>Answer them honestly or the tool is worthless</b>, which is also true of every governance control you have ever been handed.</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · NUMBERS -->
+<section>
+  <div class="shead"><div class="snum">5</div><h2>The numbers to have ready</h2>
+    <p>Every one comes from the committed run or a CMS published file.</p></div>
+  <div class="nums">
+    <div class="nc"><b>2,326</b><span>people who move between the widest and narrowest rule on the present-day file — a 3.94× spread</span></div>
+    <div class="nc"><b>26,786</b><span>same measure on the previous-generation file: 23% of the whole population</span></div>
+    <div class="nc"><b>45×</b><span>how much more the <i>rule</i> moves the cohort than the <i>code list</i> does (26,786 vs 588)</span></div>
+    <div class="nc"><b>431 → 432</b><span>diabetes codes E08–E13, FY2025 to FY2026. The addition is E11.A, remission</span></div>
+    <div class="nc"><b>83% / 98%</b><span>code re-assertion measured over one year vs eight. The 98% was my own error</span></div>
+    <div class="nc"><b>2 / 2 / 5</b><span>gates passed by present data, previous data, and the control</span></div>
+  </div>
+</section>
+
+<!-- 6 · VOCAB + INTERVIEW -->
+<section>
+  <div class="shead"><div class="snum">6</div><h2>Vocabulary, and the questions you will be asked</h2>
+    <p>The left column is what the terms mean. The right is how to answer.</p></div>
+  <div class="two">
+    <div class="card">
+      <div class="vocab">
+        <div class="v"><div class="term">Computable phenotype</div><div class="def">A rule that identifies patients with a condition from structured data. “Cohort definition” in a payer setting.</div></div>
+        <div class="v"><div class="term">CCW</div><div class="def">CMS Chronic Conditions Data Warehouse. Publishes the standard chronic-condition algorithms — the diabetes one is 1 inpatient/SNF/HH claim, or 2 Part B claims 1+ day apart, over two years.</div></div>
+        <div class="v"><div class="term">RIF</div><div class="def">Research Identifiable File — the real CMS claims layout. The modern synthetic release ships in it.</div></div>
+        <div class="v"><div class="term">MBSF</div><div class="def">Master Beneficiary Summary File. The <i>Base</i> segment has enrollment; the <i>Chronic Conditions</i> segment has the CCW flags. Only Base ships publicly, which is why G2 fails.</div></div>
+        <div class="v"><div class="term">Part A / Part B</div><div class="def">A is institutional inpatient; B is outpatient plus carrier (physician office). CCW treats them differently, so collapsing the feeds changes the definition.</div></div>
+        <div class="v"><div class="term">Sensitivity / PPV</div><div class="def">Of the people who have it, how many did you find. Of the people you found, how many have it. Both need a reference standard.</div></div>
+        <div class="v"><div class="term">Code vintage</div><div class="def">Which annual ICD-10-CM release a code list belongs to. Republished every 1 October.</div></div>
+        <div class="v"><div class="term">Re-assertion</div><div class="def">The same diagnosis code appearing again on a later claim. What every “2+ claims” rule silently depends on.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="qa"><div class="q">“Walk me through a time you found a bug in your own analysis.”</div>
+        <div class="a">I measured code recurrence across an eight-year extract, got 98%, and wrote it up as a flaw in the dataset. Over eight years almost anyone with a chronic condition has been coded twice — the number described the length of my window, not the data. At one fiscal year it is 83% and passes. <b>It ships as its own row in the results rather than being quietly corrected</b>, because a checker that only ever fails is one you cannot trust.</div></div>
+      <div class="qa"><div class="q">“Why not just report the accuracy with a caveat?”</div>
+        <div class="a">Because the caveat does not travel. The number gets screenshotted into a deck and the footnote does not follow it. Suppression is the only control that survives being copied.</div></div>
+      <div class="qa"><div class="q">“Isn’t two of the gates just… reading a PDF?”</div>
+        <div class="a">Yes, and that is the point. G3 and G4 are <b>not computable from the file</b> — the data looks fine either way. The dangerous dataset is the one that passes every measurable check and fails on something only the manual discloses.</div></div>
+      <div class="qa"><div class="q">“How would this work on our data?”</div>
+        <div class="a">Six columns and two honest declarations. The public datasets are the demonstration; the gates are the product. There is a CLI and a worked example that passes all five.</div></div>
+      <div class="qa"><div class="q">“What would make you trust an accuracy number?”</div>
+        <div class="a">A reference standard produced independently of the claims — chart review, adjudicated — over a window inside one code vintage, on data nobody de-identified in a way that broke covariation. <b>Short of that I would report divergence between definitions instead</b>, which is still decision-useful and is honest.</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>Repo:</b> github.com/musharraf3/WhoCounts · MIT · Python + DuckDB + dbt-core, no API key, no cost.
+  <b>Run order:</b> <span class="mono">pip install -e ".[pipeline,dev]"</span> → <span class="mono">python scripts/fetch_data.py</span> → <span class="mono">cd dbt &amp;&amp; dbt build</span> → <span class="mono">whocounts gates</span>.
+  <b>Data:</b> CMS Synthetic Medicare RIF (ICD-10, 2015–2023) and CMS DE-SynPUF Sample 1 (ICD-9, 2008–2010), both public with no data use agreement · ICD-10-CM FY2022/FY2025/FY2026 code descriptions, CMS.
+  <b>Not a validity study</b> — no number here estimates how a phenotype performs on real patients; that is the finding rather than a caveat. Synthetic data throughout, no patient information of any kind. Personal project, not affiliated with or representing any employer.
+</footer>
+
+</div></body></html>
