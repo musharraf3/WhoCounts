@@ -15,10 +15,12 @@ someone else's file.
 from __future__ import annotations
 
 import io
+import shutil
+import tempfile
 import sys
 import urllib.request
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -65,6 +67,37 @@ DOWNLOADS = [
 FALLBACKS: dict[str, str] = {}
 
 
+MAX_ARCHIVE_BYTES = 2 * 1024**3
+MAX_MEMBER_BYTES = 2 * 1024**3
+
+
+def _read_bounded(response):
+    data = response.read(MAX_ARCHIVE_BYTES + 1)
+    if len(data) > MAX_ARCHIVE_BYTES:
+        raise ValueError("Download exceeds the size limit")
+    return data
+
+
+def _extract_expected(z: zipfile.ZipFile, dest: Path, name: str) -> None:
+    # Copy only the file this pipeline actually consumes, never archive paths.
+    matches = [
+        item for item in z.infolist()
+        if not item.is_dir() and PurePosixPath(item.filename).name.casefold() == name.casefold()
+    ]
+    if len(matches) != 1 or matches[0].file_size > MAX_MEMBER_BYTES:
+        raise ValueError("Archive does not contain exactly one expected, bounded file")
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=dest, delete=False) as output:
+            temp = Path(output.name)
+            with z.open(matches[0]) as source:
+                shutil.copyfileobj(source, output)
+        temp.replace(dest / name)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+
+
 def fetch(url: str, sentinel: str, dest: Path) -> bool:
     if (dest / sentinel).exists():
         print(f"  have    {sentinel}")
@@ -75,10 +108,10 @@ def fetch(url: str, sentinel: str, dest: Path) -> bool:
         try:
             print(f"  get     {candidate.rsplit('/', 1)[-1]} …", end="", flush=True)
             with urllib.request.urlopen(candidate, timeout=600) as resp:
-                blob = resp.read()
+                blob = _read_bounded(resp)
             if candidate.lower().endswith(".zip"):
                 with zipfile.ZipFile(io.BytesIO(blob)) as z:
-                    z.extractall(dest)
+                    _extract_expected(z, dest, sentinel)
             else:
                 (dest / sentinel).write_bytes(blob)
             print(f" ok ({len(blob) / 1e6:.0f} MB)")
@@ -103,9 +136,9 @@ def fetch_icd() -> list[str]:
         try:
             print(f"  get     ICD-10-CM FY{year} …", end="", flush=True)
             with urllib.request.urlopen(url, timeout=300) as resp:
-                blob = resp.read()
+                blob = _read_bounded(resp)
             with zipfile.ZipFile(io.BytesIO(blob)) as z:
-                z.extractall(dest)
+                _extract_expected(z, dest, f"icd10cm_codes_{year}.txt")
             print(f" ok ({len(blob) / 1e6:.1f} MB)")
         except Exception as exc:  # noqa: BLE001
             print(f" failed ({type(exc).__name__})")
